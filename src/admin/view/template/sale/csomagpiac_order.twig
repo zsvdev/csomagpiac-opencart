@@ -1,0 +1,344 @@
+<div class="card mb-3 csp-order-panel" id="csp-order-panel" data-order-id="{{ order_id }}">
+  <div class="card-header d-flex align-items-center">
+    <span><i class="fa-solid fa-truck-fast"></i> {{ text_panel }} – <strong>{{ carrier.label }}</strong></span>
+    <span class="badge bg-{{ tone }} ms-auto" id="csp-status-badge">{{ status }}</span>
+  </div>
+  <div class="card-body">
+    <div id="csp-panel-alert"></div>
+    {% if not has_token %}
+      <div class="alert alert-warning">{{ text_no_token|format(urls.settings) }}</div>
+    {% endif %}
+    {% if last_error %}
+      <div class="alert alert-danger csp-last-error"><i class="fa-solid fa-circle-exclamation"></i> {{ last_error|e }}</div>
+    {% endif %}
+
+    <div class="row">
+      <div class="col-lg-6">
+        <table class="table table-sm mb-3">
+          <tbody>
+            {% if exists %}
+              <tr><th class="w-50">{{ entry_identifier }}</th><td><strong>{{ identifier|e }}</strong>{% if csp_identifier != identifier %} <span class="text-muted small">({{ csp_identifier|e }})</span>{% endif %}</td></tr>
+              {% if tracking_url %}<tr><th>{{ entry_tracking }}</th><td><a href="{{ tracking_url|e }}" target="_blank" rel="noopener">{{ tracking_url|e }}</a></td></tr>{% endif %}
+              {% if cost %}<tr><th>{{ entry_cost }}</th><td>{{ cost|e }} Ft</td></tr>{% endif %}
+              {% if status_date %}<tr><th>{{ entry_status }}</th><td>{{ status }} <span class="text-muted small">{{ status_date }}</span></td></tr>{% endif %}
+            {% endif %}
+            <tr><th class="w-50">{{ entry_cod }}</th><td>{{ cod_text }}</td></tr>
+          </tbody>
+        </table>
+
+        {% if carrier.point %}
+          <div class="mb-3">
+            <label class="form-label fw-bold">{{ entry_point }}</label>
+            <div id="csp-point-card"></div>
+            {% if not point %}<div class="form-text text-danger">{{ text_no_point }}</div>{% endif %}
+          </div>
+        {% endif %}
+
+        {% if carrier.rules %}
+          <div class="alert alert-light border small py-2"><strong>{{ text_rules }}:</strong> {{ carrier.rules }}</div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-6">
+        {% if editable %}
+          <form id="csp-order-form" onsubmit="return false;">
+            <input type="hidden" name="order_id" value="{{ order_id }}"/>
+            <div class="mb-2">
+              <label for="csp-pickup-loc" class="form-label">{{ entry_pickup_loc }}</label>
+              <select name="pickup_loc" id="csp-pickup-loc" class="form-select form-select-sm">
+                <option value="">{{ pickup_loc_default and sender_locations[pickup_loc_default] is defined ? text_default_location|format(sender_locations[pickup_loc_default]|e) : text_account_default }}</option>
+                {% for id, name in sender_locations %}
+                  <option value="{{ id }}"{% if id ~ '' == pickup_loc %} selected{% endif %}>{{ name|e }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-2">
+              <label for="csp-cod" class="form-label">{{ entry_cod }}</label>
+              <input type="text" name="cod_override" value="{{ cod_override }}" id="csp-cod" class="form-control form-control-sm" inputmode="numeric" placeholder="{{ cod_default }}"/>
+              <div class="form-text">{{ text_cod_help|format(cod_default ? cod_default ~ ' Ft' : text_no_cod) }}</div>
+            </div>
+            {% if insurance %}
+              <div class="mb-2">
+                <label for="csp-insured" class="form-label">{{ entry_insured }}</label>
+                <input type="text" name="insured_value" value="{{ insured_value }}" id="csp-insured" class="form-control form-control-sm" inputmode="numeric" placeholder="{{ insured_default }}"/>
+                <div class="form-text">{{ text_insured_limit|format(insured_default, insured_limit) }}</div>
+              </div>
+            {% endif %}
+            {% if carrier.automata %}
+              <div class="mb-2">
+                <label for="csp-automata" class="form-label">{{ entry_automata }}</label>
+                <select name="automata" id="csp-automata" class="form-select form-select-sm">
+                  <option value=""{% if automata_value == '' %} selected{% endif %}>{{ text_method_default|format(automata_default ? text_yes : text_no) }}</option>
+                  <option value="1"{% if automata_value == '1' %} selected{% endif %}>{{ text_yes }}</option>
+                  <option value="0"{% if automata_value == '0' %} selected{% endif %}>{{ text_no }}</option>
+                </select>
+              </div>
+            {% endif %}
+            {% if not carrier.large %}
+              <div class="mb-2">
+                <label class="form-label">{{ entry_packages }}</label>
+                <div id="csp-packages" class="d-flex flex-wrap gap-2" data-max="{{ max_packages }}">
+                  {% for package in packages %}
+                    <input type="text" name="packages[]" value="{{ package.value }}" placeholder="{{ package.placeholder }}" class="form-control form-control-sm" style="width: 6rem;" inputmode="decimal"/>
+                  {% endfor %}
+                  {% if max_packages > 1 %}<button type="button" class="btn btn-outline-secondary btn-sm" id="csp-add-package"><i class="fa-solid fa-plus"></i> {{ button_add_package }}</button>{% endif %}
+                </div>
+                <div class="form-text">{{ text_packages_help }}</div>
+              </div>
+            {% endif %}
+            {% if carrier.packeta %}
+              <div class="mb-2">
+                <label class="form-label">{{ entry_package_size }}</label>
+                <div class="input-group input-group-sm">
+                  <input type="text" name="package_size[length]" value="{{ package_size.length }}" placeholder="{{ entry_length }}" class="form-control" inputmode="decimal"/>
+                  <span class="input-group-text">×</span>
+                  <input type="text" name="package_size[width]" value="{{ package_size.width }}" placeholder="{{ entry_width }}" class="form-control" inputmode="decimal"/>
+                  <span class="input-group-text">×</span>
+                  <input type="text" name="package_size[height]" value="{{ package_size.height }}" placeholder="{{ entry_height }}" class="form-control" inputmode="decimal"/>
+                  <span class="input-group-text">{{ text_cm }}</span>
+                </div>
+                <div class="form-text">{{ text_size_help|format(package_size_auto ? package_size_auto.length ~ ' × ' ~ package_size_auto.width ~ ' × ' ~ package_size_auto.height ~ ' cm' : text_none_auto) }}{% if package_size_required %} <strong class="text-danger">{{ text_size_required }}</strong>{% endif %}</div>
+              </div>
+            {% endif %}
+            {% if carrier.large %}
+              <div class="mb-2">
+                <label class="form-label">{{ entry_boxes }}</label>
+                <table class="table table-sm align-middle mb-1" id="csp-boxes">
+                  <thead><tr><th>{{ entry_weight }}</th><th>{{ entry_length }}</th><th>{{ entry_width }}</th><th>{{ entry_height }}</th><th></th></tr></thead>
+                  <tbody>
+                    {% for box in boxes %}
+                      <tr>
+                        <td><input type="text" name="large_items[{{ loop.index0 }}][weight]" value="{{ box.weight }}" class="form-control form-control-sm" inputmode="decimal"/></td>
+                        <td><input type="text" name="large_items[{{ loop.index0 }}][length]" value="{{ box.length }}" class="form-control form-control-sm" inputmode="numeric"/></td>
+                        <td><input type="text" name="large_items[{{ loop.index0 }}][width]" value="{{ box.width }}" class="form-control form-control-sm" inputmode="numeric"/></td>
+                        <td><input type="text" name="large_items[{{ loop.index0 }}][height]" value="{{ box.height }}" class="form-control form-control-sm" inputmode="numeric"/></td>
+                        <td><button type="button" class="btn btn-outline-danger btn-sm" data-csp-remove-box><i class="fa-solid fa-minus"></i></button></td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="csp-add-box"><i class="fa-solid fa-plus"></i> {{ button_add_box }}</button>
+                <div class="form-text">{{ text_box_limit|format(box_limit) }}</div>
+              </div>
+            {% endif %}
+          </form>
+        {% elseif can_finalize %}
+          <div class="alert alert-info">{{ text_large_recorded }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if modify %}
+      <div class="d-flex flex-wrap gap-2 border-top pt-3">
+        {% if editable %}
+          <button type="button" class="btn btn-outline-primary btn-sm" data-csp-action="save"><i class="fa-solid fa-floppy-disk"></i> {{ button_save }}</button>
+        {% endif %}
+        {% if can_label and not can_finalize %}
+          <button type="button" class="btn btn-primary btn-sm" data-csp-action="create"{% if not has_token %} disabled{% endif %}><i class="fa-solid fa-tag"></i> {{ button_create_label }}</button>
+        {% endif %}
+        {% if can_finalize %}
+          <button type="button" class="btn btn-primary btn-sm" data-csp-action="finalize"{% if not has_token %} disabled{% endif %}><i class="fa-solid fa-truck-ramp-box"></i> {{ button_finalize }}</button>
+        {% endif %}
+        {% if can_data_only %}
+          <button type="button" class="btn btn-outline-primary btn-sm" data-csp-action="dataOnly"{% if not has_token %} disabled{% endif %}><i class="fa-solid fa-paper-plane"></i> {{ button_data_only }}</button>
+        {% endif %}
+        {% if has_label %}
+          <a href="{{ urls.label }}" target="_blank" class="btn btn-success btn-sm"><i class="fa-solid fa-file-pdf"></i> {{ button_download_label }}</a>
+        {% endif %}
+        {% if exists %}
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-csp-action="refresh"><i class="fa-solid fa-rotate"></i> {{ button_refresh_status }}</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-csp-action="history"><i class="fa-solid fa-list"></i> {{ button_history }}</button>
+        {% endif %}
+        {% if can_delete %}
+          <button type="button" class="btn btn-outline-danger btn-sm ms-auto" data-csp-action="delete"><i class="fa-solid fa-trash-can"></i> {{ button_delete }}</button>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div id="csp-history" class="mt-3 d-none"></div>
+
+    {% if notes %}
+      <details class="mt-3">
+        <summary class="text-muted">{{ text_notes }} ({{ notes|length }})</summary>
+        <ul class="list-unstyled small mt-2 mb-0">
+          {% for note in notes %}
+            <li class="mb-1"><span class="text-muted">{{ note.date_added }}</span> – {{ note.note|e }}</li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+  </div>
+</div>
+{% if picker %}
+  <link rel="stylesheet" href="{{ catalog }}extension/csomagpiac/catalog/view/stylesheet/csomagpiac.css?v={{ version }}"/>
+{% endif %}
+<script type="text/javascript"><!--
+(function ($) {
+    var panel = $('#csp-order-panel');
+    var urls = {{ urls|json_encode() }};
+    var point = {{ point|json_encode() }};
+    var editable = {{ editable ? 'true' : 'false' }};
+    var text = {
+        confirmDelete: '{{ text_confirm_delete|escape('js') }}',
+        historyEmpty: '{{ text_history_empty|escape('js') }}',
+        history: '{{ text_history|escape('js') }}',
+        date: '{{ column_date|escape('js') }}',
+        event: '{{ column_event|escape('js') }}'
+    };
+
+    function message(type, html) {
+        $('#csp-panel-alert').html('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa-solid ' + (type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation') + '"></i> ' + html + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+    }
+
+    function escapeHtml(value) {
+        return $('<div/>').text(value == null ? '' : String(value)).html();
+    }
+
+    function reloadPanel(alert) {
+        $.get(urls.panel, function (html) {
+            panel.next('link').remove();
+            panel.nextAll('script').first().remove();
+            panel.replaceWith(html);
+
+            // A tárolt hibát a panel már kiírja: ne jelenjen meg kétszer.
+            if (alert && !(alert.indexOf('alert-danger') !== -1 && $('#csp-order-panel .csp-last-error').length)) {
+                $('#csp-panel-alert').html(alert);
+            }
+
+            if ($('#history').length) {
+                $('#history').load('index.php?route=sale/order.history&user_token={{ user_token }}&order_id={{ order_id }}');
+            }
+        });
+    }
+
+    function post(action, button) {
+        var data = $('#csp-order-form').length ? $('#csp-order-form').serialize() : 'order_id={{ order_id }}';
+
+        $.ajax({
+            url: urls[action],
+            type: 'post',
+            data: data,
+            dataType: 'json',
+            beforeSend: function () { $(button).button('loading'); },
+            complete: function () { $(button).button('reset'); }
+        }).done(function (json) {
+            var type = json.success ? 'success' : 'danger';
+            var html = escapeHtml(json.message || json.error || '');
+
+            if (json.success && json.label) {
+                window.open(json.label, '_blank');
+            }
+
+            if (action === 'save' && json.success) {
+                message(type, html);
+                return;
+            }
+
+            if (json.success || action !== 'save') {
+                reloadPanel('<div class="alert alert-' + type + ' alert-dismissible">' + html + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            } else {
+                message(type, html);
+            }
+        }).fail(function (xhr) {
+            message('danger', escapeHtml(xhr.statusText));
+        });
+    }
+
+    panel.on('click', '[data-csp-action]', function () {
+        var action = $(this).data('csp-action');
+
+        if (action === 'history') {
+            var target = $('#csp-history').removeClass('d-none').html('<i class="fa-solid fa-spinner fa-spin"></i>');
+
+            $.getJSON(urls.history, function (json) {
+                if (json.error) {
+                    target.html('<div class="alert alert-danger">' + escapeHtml(json.error) + '</div>');
+                    return;
+                }
+
+                var rows = (json.events || []).map(function (event) {
+                    return '<tr><td class="text-nowrap">' + escapeHtml(event.date) + '</td><td>' + escapeHtml(event.status) + '</td></tr>';
+                }).join('');
+
+                target.html('<h6>' + text.history + '</h6>' + (rows ? '<table class="table table-sm"><thead><tr><th>' + text.date + '</th><th>' + text.event + '</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<p class="text-muted">' + text.historyEmpty + '</p>'));
+            });
+
+            return;
+        }
+
+        if (action === 'delete' && !confirm(text.confirmDelete)) {
+            return;
+        }
+
+        post(action, this);
+    });
+
+    $('#csp-add-package').on('click', function () {
+        var box = $('#csp-packages');
+        var count = box.find('input').length;
+
+        if (count < parseInt(box.data('max'), 10)) {
+            $('<input type="text" name="packages[]" value="" class="form-control form-control-sm" style="width: 6rem;" inputmode="decimal"/>').insertBefore(this);
+        }
+    });
+
+    $('#csp-add-box').on('click', function () {
+        var body = $('#csp-boxes tbody');
+        var index = body.find('tr').length;
+        var first = body.find('tr:first input');
+        var cell = function (name, value) {
+            return '<td><input type="text" name="large_items[' + index + '][' + name + ']" value="' + (value || '') + '" class="form-control form-control-sm"/></td>';
+        };
+
+        body.append('<tr>' + cell('weight', '') + cell('length', first.eq(1).val()) + cell('width', first.eq(2).val()) + cell('height', first.eq(3).val()) + '<td><button type="button" class="btn btn-outline-danger btn-sm" data-csp-remove-box><i class="fa-solid fa-minus"></i></button></td></tr>');
+    });
+
+    panel.on('click', '[data-csp-remove-box]', function () {
+        if ($('#csp-boxes tbody tr').length > 1) {
+            $(this).closest('tr').remove();
+        }
+    });
+
+    {% if picker %}
+    window.cspPicker = {{ picker|json_encode() }};
+
+    function renderCard() {
+        var target = document.getElementById('csp-point-card');
+
+        if (!target || !window.CsomagpiacPicker) {
+            return;
+        }
+
+        target.replaceChildren(window.CsomagpiacPicker.renderPointCard(point, { onChange: openPicker, disabled: !editable }));
+    }
+
+    function openPicker() {
+        window.CsomagpiacPicker.open({
+            url: urls.points,
+            carrier: '{{ carrier.label|escape('js') }}',
+            selectedId: point ? point.id : null,
+            onSelect: function (selected) {
+                return $.ajax({ url: urls.changePoint, type: 'post', dataType: 'json', data: { order_id: {{ order_id }}, point_id: selected.id } }).then(function (json) {
+                    if (!json.success) {
+                        throw new Error(json.message || '');
+                    }
+
+                    point = json.point;
+                    renderCard();
+                    message('success', escapeHtml(json.message));
+                });
+            }
+        });
+    }
+
+    if (window.CsomagpiacPicker) {
+        renderCard();
+    } else {
+        var script = document.createElement('script');
+        script.src = '{{ catalog }}extension/csomagpiac/catalog/view/javascript/csomagpiac/picker.js?v={{ version }}';
+        script.onload = renderCard;
+        document.head.appendChild(script);
+    }
+    {% endif %}
+})(jQuery);
+//--></script>

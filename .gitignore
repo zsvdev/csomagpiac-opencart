@@ -1,0 +1,13 @@
+# Build kimenet
+/dist/
+
+# Helyi / titkos fájlok
+.env
+*.local.*
+DEV-CREDENTIALS.md
+
+# Szerkesztők, rendszer
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

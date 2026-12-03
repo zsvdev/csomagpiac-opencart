@@ -1,0 +1,213 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ settings }}" class="btn btn-light"><i class="fa-solid fa-gear"></i> {{ button_settings }}</a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if not has_token %}<div class="alert alert-warning">{{ text_no_token|format(settings) }}</div>{% endif %}
+    {% if dev_mode %}<div class="alert alert-info py-2"><i class="fa-solid fa-flask"></i> {{ text_demo }}</div>{% endif %}
+
+    <div class="card mb-3">
+      <div class="card-header"><i class="fa-solid fa-filter"></i> {{ text_filter }}</div>
+      <div class="card-body">
+        <form id="csp-filter" action="{{ action }}" method="get" class="row g-2 align-items-end">
+          <input type="hidden" name="route" value="extension/csomagpiac/sale/csomagpiac"/>
+          <input type="hidden" name="user_token" value="{{ user_token }}"/>
+          <div class="col-sm-6 col-lg-2">
+            <label for="input-order-id" class="form-label">{{ entry_order_id }}</label>
+            <input type="text" name="filter_order_id" value="{{ filter.order_id|e }}" id="input-order-id" class="form-control"/>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <label for="input-customer" class="form-label">{{ entry_customer }}</label>
+            <input type="text" name="filter_customer" value="{{ filter.customer|e }}" id="input-customer" class="form-control"/>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <label for="input-method" class="form-label">{{ entry_method }}</label>
+            <select name="filter_method" id="input-method" class="form-select">
+              <option value="">{{ text_all }}</option>
+              {% for key, name in methods %}
+                <option value="{{ key }}"{% if key == filter.method %} selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-6 col-lg-2">
+            <label for="input-status" class="form-label">{{ entry_shipment_status }}</label>
+            <select name="filter_status" id="input-status" class="form-select">
+              <option value="">{{ text_all }}</option>
+              {% for key, name in {'pending': text_status_pending, 'sent': text_status_sent, 'nolabel': text_status_nolabel, 'error': text_status_error} %}
+                <option value="{{ key }}"{% if key == filter.status %} selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-sm-12 col-lg-2 text-end">
+            <button type="submit" class="btn btn-light w-100"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header d-flex flex-wrap align-items-center gap-2">
+        <span><i class="fa-solid fa-list"></i> {{ text_list }}</span>
+        <span class="ms-auto d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-primary btn-sm" data-csp-bulk="create"{% if not has_token %} disabled{% endif %}><i class="fa-solid fa-tags"></i> {{ button_bulk_label }}</button>
+          <button type="button" class="btn btn-outline-primary btn-sm" data-csp-bulk="dataOnly"{% if not has_token %} disabled{% endif %}><i class="fa-solid fa-paper-plane"></i> {{ button_bulk_data }}</button>
+          <button type="button" class="btn btn-success btn-sm" data-csp-bulk="print"><i class="fa-solid fa-print"></i> {{ button_bulk_print }}</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-csp-bulk="refresh"{% if not has_token %} disabled{% endif %}><i class="fa-solid fa-rotate"></i> {{ button_bulk_refresh }}</button>
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="progress mb-3 d-none" id="csp-bulk-progress" style="height: 1.25rem;">
+          <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+        </div>
+        <div id="csp-bulk-log" class="small mb-3"></div>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle" id="csp-orders">
+            <thead>
+              <tr>
+                <th class="text-center" style="width: 1px;"><input type="checkbox" class="form-check-input" id="csp-select-all"/></th>
+                <th>{{ column_order_id }}</th>
+                <th>{{ column_customer }}</th>
+                <th>{{ column_method }}</th>
+                <th>{{ column_shipment }}</th>
+                <th>{{ column_order_status }}</th>
+                <th class="text-end">{{ column_total }}</th>
+                <th>{{ column_date }}</th>
+                <th class="text-end">{{ column_action }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in orders %}
+                <tr data-order-id="{{ order.order_id }}">
+                  <td class="text-center"><input type="checkbox" name="selected[]" value="{{ order.order_id }}" class="form-check-input"/></td>
+                  <td><a href="{{ order.href }}">#{{ order.order_id }}</a></td>
+                  <td>{{ order.customer|e }}<br/><span class="text-muted small">{{ order.address|e }}</span></td>
+                  <td>{{ order.method }}{% if order.cod %} <span class="badge bg-warning text-dark">{{ text_cod }}</span>{% endif %}{% if order.point %}<br/><span class="text-muted small">{{ order.point|e }}</span>{% endif %}</td>
+                  <td>
+                    <span class="badge bg-{{ order.tone }}" data-csp-status>{{ order.status }}</span>
+                    {% if order.identifier %}<br/>{% if order.tracking %}<a href="{{ order.tracking|e }}" target="_blank" rel="noopener" class="small">{{ order.identifier|e }}</a>{% else %}<span class="small">{{ order.identifier|e }}</span>{% endif %}{% endif %}
+                    {% if order.error %}<br/><span class="text-danger small" title="{{ order.error|e }}"><i class="fa-solid fa-circle-exclamation"></i> {{ order.error|length > 80 ? order.error|slice(0, 80)|e ~ '…' : order.error|e }}</span>{% endif %}
+                  </td>
+                  <td>{{ order.order_status|e }}</td>
+                  <td class="text-end">{{ order.total }}</td>
+                  <td>{{ order.date }}</td>
+                  <td class="text-end text-nowrap">
+                    {% if order.label %}<a href="{{ order.label }}" target="_blank" class="btn btn-success btn-sm" title="{{ button_label }}"><i class="fa-solid fa-file-pdf"></i></a>{% endif %}
+                    <a href="{{ order.href }}" class="btn btn-primary btn-sm"><i class="fa-solid fa-eye"></i></a>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td class="text-center" colspan="9">{{ text_no_results }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="row">
+          <div class="col-sm-6 text-start">{{ pagination }}</div>
+          <div class="col-sm-6 text-end">{{ results }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function ($) {
+    var urls = {{ urls|json_encode() }};
+    var text = {
+        processing: '{{ text_processing|escape('js') }}',
+        done: '{{ text_bulk_done|escape('js') }}',
+        select: '{{ text_select|escape('js') }}',
+        openLabel: '{{ text_open_label|escape('js') }}'
+    };
+
+    function selected() {
+        return $('#csp-orders input[name="selected[]"]:checked').map(function () { return this.value; }).get();
+    }
+
+    function alertBox(type, html) {
+        $('#alert').prepend('<div class="alert alert-' + type + ' alert-dismissible">' + html + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+    }
+
+    function escapeHtml(value) {
+        return $('<div/>').text(value == null ? '' : String(value)).html();
+    }
+
+    $('#csp-select-all').on('change', function () {
+        $('#csp-orders input[name="selected[]"]').prop('checked', this.checked);
+    });
+
+    $('[data-csp-bulk]').on('click', function () {
+        var action = $(this).data('csp-bulk');
+        var ids = selected();
+
+        $('.alert-dismissible').remove();
+
+        if (!ids.length) {
+            alertBox('warning', text.select);
+            return;
+        }
+
+        if (action === 'print') {
+            window.open(urls.print + '&order_ids=' + ids.join(','), '_blank');
+            return;
+        }
+
+        if (action === 'refresh') {
+            var button = $(this);
+            $.ajax({ url: urls.refresh, type: 'post', dataType: 'json', data: { order_ids: ids }, beforeSend: function () { button.button('loading'); } })
+                .always(function () { button.button('reset'); })
+                .done(function (json) {
+                    alertBox(json.success ? 'success' : 'danger', escapeHtml(json.message));
+                    window.setTimeout(function () { location.reload(); }, 1200);
+                });
+            return;
+        }
+
+        // Címkék / adatküldés rendelésenként, egymás után.
+        var buttons = $('[data-csp-bulk]').prop('disabled', true);
+        var bar = $('#csp-bulk-progress').removeClass('d-none').find('.progress-bar');
+        var log = $('#csp-bulk-log').empty();
+        var ok = [];
+        var failed = 0;
+        var index = 0;
+
+        function next() {
+            if (index >= ids.length) {
+                buttons.prop('disabled', false);
+                bar.css('width', '100%').removeClass('progress-bar-animated');
+                alertBox(failed ? 'warning' : 'success', text.done.replace('%s', ok.length).replace('%s', failed));
+
+                if (action === 'create' && ok.length) {
+                    log.append('<div class="mt-2"><a href="' + urls.print + '&order_ids=' + ok.join(',') + '" target="_blank" class="btn btn-success btn-sm"><i class="fa-solid fa-print"></i> ' + text.openLabel + '</a></div>');
+                }
+
+                return;
+            }
+
+            var id = ids[index++];
+            bar.css('width', Math.round((index - 1) / ids.length * 100) + '%').text(text.processing.replace('%s', index).replace('%s', ids.length));
+
+            $.ajax({ url: urls[action], type: 'post', dataType: 'json', data: { order_id: id } }).done(function (json) {
+                if (json.success) { ok.push(id); } else { failed++; }
+                log.append('<div class="' + (json.success ? 'text-success' : 'text-danger') + '">#' + id + ': ' + escapeHtml(json.message) + '</div>');
+            }).fail(function (xhr) {
+                failed++;
+                log.append('<div class="text-danger">#' + id + ': ' + escapeHtml(xhr.statusText) + '</div>');
+            }).always(next);
+        }
+
+        next();
+    });
+})(jQuery);
+//--></script>
+{{ footer }}

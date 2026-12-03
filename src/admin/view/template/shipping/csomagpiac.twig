@@ -1,0 +1,823 @@
+{{ header }}{{ column_left }}
+<div id="content" class="csp-admin">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ url_shipments }}" class="btn btn-outline-secondary"><i class="fa-solid fa-truck-fast"></i> {{ button_shipments }}</a>
+        <button type="submit" form="form-csomagpiac" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }} <span class="text-muted small ms-2">{{ text_version|format(version) }}</span></div>
+      <div class="card-body">
+        <form id="form-csomagpiac" action="{{ save }}" method="post">
+          <ul class="nav nav-tabs">
+            <li class="nav-item"><a href="#tab-general" data-bs-toggle="tab" class="nav-link active">{{ tab_general }}</a></li>
+            <li class="nav-item"><a href="#tab-methods" data-bs-toggle="tab" class="nav-link">{{ tab_methods }}</a></li>
+            <li class="nav-item"><a href="#tab-points" data-bs-toggle="tab" class="nav-link">{{ tab_points }}</a></li>
+            <li class="nav-item"><a href="#tab-pannonxp" data-bs-toggle="tab" class="nav-link">{{ tab_pannonxp }}</a></li>
+            <li class="nav-item"><a href="#tab-packeta" data-bs-toggle="tab" class="nav-link">{{ tab_packeta }}</a></li>
+            <li class="nav-item"><a href="#tab-tracking" data-bs-toggle="tab" class="nav-link">{{ tab_tracking }}</a></li>
+            <li class="nav-item"><a href="#tab-log" data-bs-toggle="tab" class="nav-link">{{ tab_log }}</a></li>
+          </ul>
+          <div class="tab-content pt-3">
+
+            {# ============================================================ Általános #}
+            <div id="tab-general" class="tab-pane active">
+              <fieldset>
+                <legend>{{ legend_connection }}</legend>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_status }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="checkbox" name="csomagpiac[status]" value="1" id="input-status" class="form-check-input"{% if s.status %} checked{% endif %}/>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-token" class="col-sm-3 col-form-label">{{ entry_token }}</label>
+                  <div class="col-sm-9">
+                    <input type="password" name="csomagpiac[token]" value="" placeholder="{{ token_hint }}" id="input-token" class="form-control" autocomplete="new-password"/>
+                    <div class="form-text">{{ help_token }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_dev_mode }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-check form-switch">
+                      <input type="checkbox" name="csomagpiac[dev_mode]" value="1" id="input-dev-mode" class="form-check-input"{% if s.dev_mode %} checked{% endif %}/>
+                      <label for="input-dev-mode" class="form-check-label">{{ help_dev_mode }}</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-sm-3"></div>
+                  <div class="col-sm-9">
+                    <div id="csp-account" class="alert {% if account.connected and not account.error %}alert-success{% elseif account.error %}alert-danger{% else %}alert-secondary{% endif %} mb-2">
+                      {% if account.connected %}
+                        <strong><i class="fa-solid fa-plug-circle-check"></i> {{ text_connected }}</strong> <span class="text-muted small">{{ text_api_url|format(account.api_url) }}</span><br/>
+                        {{ text_enabled_carriers }} <strong>{{ account.carriers|default('-') }}</strong><br/>
+                        {{ text_sender_locations }} {{ account.locations }}<br/>
+                        <span class="small text-muted">{{ text_refreshed|format(account.refreshed) }}</span>
+                      {% elseif has_token %}
+                        <strong><i class="fa-solid fa-plug-circle-xmark"></i> {{ text_not_connected }}</strong> <span class="text-muted small">{{ text_api_url|format(account.api_url) }}</span>
+                      {% else %}
+                        <strong><i class="fa-solid fa-plug"></i> {{ text_not_connected }}</strong> – {{ text_save_token }}
+                      {% endif %}
+                      {% if account.error %}<br/>{{ text_last_error|format(account.error|e) }}{% endif %}
+                    </div>
+                    <button type="button" id="button-account" class="btn btn-outline-primary btn-sm"{% if not has_token %} disabled{% endif %}><i class="fa-solid fa-rotate"></i> {{ button_test_connection }}</button>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>{{ legend_shipping }}</legend>
+                <div class="row mb-3">
+                  <label for="input-pickup-loc" class="col-sm-3 col-form-label">{{ entry_pickup_loc }}</label>
+                  <div class="col-sm-9">
+                    <select name="csomagpiac[pickup_loc]" id="input-pickup-loc" class="form-select">
+                      <option value="">{{ text_default_location }}</option>
+                      {% for id, name in sender_locations %}
+                        <option value="{{ id }}"{% if id ~ '' == s.pickup_loc ~ '' %} selected{% endif %}>{{ name|e }}</option>
+                      {% endfor %}
+                    </select>
+                    <div class="form-text">{{ help_pickup_loc }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-default-weight" class="col-sm-3 col-form-label">{{ entry_default_weight }}</label>
+                  <div class="col-sm-9">
+                    <input type="text" name="csomagpiac[default_weight]" value="{{ s.default_weight }}" id="input-default-weight" class="form-control" inputmode="decimal"/>
+                    <div id="error-default-weight" class="invalid-feedback"></div>
+                    <div class="form-text">{{ help_default_weight }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-shop-id" class="col-sm-3 col-form-label">{{ entry_shop_id }}</label>
+                  <div class="col-sm-9">
+                    <input type="text" name="csomagpiac[shop_id]" value="{{ s.shop_id|e }}" placeholder="{{ default_shop_id|e }}" id="input-shop-id" class="form-control" maxlength="32"/>
+                    <div class="form-text">{{ help_shop_id }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_disable_observation }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-check form-switch">
+                      <input type="checkbox" name="csomagpiac[disable_observation]" value="1" id="input-disable-observation" class="form-check-input"{% if s.disable_observation %} checked{% endif %}/>
+                      <label for="input-disable-observation" class="form-check-label">{{ help_disable_observation }}</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-sort-order" class="col-sm-3 col-form-label">{{ entry_sort_order }}</label>
+                  <div class="col-sm-9">
+                    <input type="text" name="csomagpiac[sort_order]" value="{{ s.sort_order }}" id="input-sort-order" class="form-control"/>
+                    <div id="error-sort-order" class="invalid-feedback"></div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>{{ legend_prices }}</legend>
+                <div class="row mb-3">
+                  <label for="input-tax-class" class="col-sm-3 col-form-label">{{ entry_tax_class }}</label>
+                  <div class="col-sm-9">
+                    <select name="csomagpiac[tax_class_id]" id="input-tax-class" class="form-select">
+                      <option value="0">{{ text_none }}</option>
+                      {% for tax_class in tax_classes %}
+                        <option value="{{ tax_class.tax_class_id }}"{% if tax_class.tax_class_id == s.tax_class_id %} selected{% endif %}>{{ tax_class.title|e }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_cost_with_tax }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-check form-switch">
+                      <input type="checkbox" name="csomagpiac[cost_with_tax]" value="1" id="input-cost-with-tax" class="form-check-input"{% if s.cost_with_tax %} checked{% endif %}/>
+                      <label for="input-cost-with-tax" class="form-check-label">{{ help_cost_with_tax }}</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_cod_payments }}</label>
+                  <div class="col-sm-9">
+                    {% for payment in payment_methods %}
+                      <div class="form-check">
+                        <input type="checkbox" name="csomagpiac[cod_payments][]" value="{{ payment.code }}" id="input-cod-{{ payment.code }}" class="form-check-input"{% if payment.code in s.cod_payments %} checked{% endif %}/>
+                        <label for="input-cod-{{ payment.code }}" class="form-check-label">{{ payment.name|e }} <code>{{ payment.code }}</code></label>
+                      </div>
+                    {% endfor %}
+                    <div class="form-text">{{ help_cod_payments }}</div>
+                    <div class="form-text">{{ text_cod_total|format(cod_total_installed and cod_total_enabled ? text_cod_total_on : text_cod_total_off) }}</div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>{{ legend_labels }}</legend>
+                <div class="row mb-3">
+                  <label for="input-label-format" class="col-sm-3 col-form-label">{{ entry_label_format }}</label>
+                  <div class="col-sm-9">
+                    <select name="csomagpiac[label_format]" id="input-label-format" class="form-select">
+                      <option value="a6"{% if s.label_format == 'a6' %} selected{% endif %}>{{ text_label_a6 }}</option>
+                      <option value="a4"{% if s.label_format == 'a4' %} selected{% endif %}>{{ text_label_a4 }}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-bulk-layout" class="col-sm-3 col-form-label">{{ entry_bulk_layout }}</label>
+                  <div class="col-sm-9">
+                    <select name="csomagpiac[bulk_layout]" id="input-bulk-layout" class="form-select">
+                      <option value="4up"{% if s.bulk_layout == '4up' %} selected{% endif %}>{{ text_bulk_4up }}</option>
+                      <option value="single"{% if s.bulk_layout == 'single' %} selected{% endif %}>{{ text_bulk_single }}</option>
+                    </select>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>{{ legend_insurance }}</legend>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_mpl_insurance }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-check form-switch">
+                      <input type="checkbox" name="csomagpiac[mpl_insurance]" value="1" id="input-mpl-insurance" class="form-check-input"{% if s.mpl_insurance %} checked{% endif %}/>
+                      <label for="input-mpl-insurance" class="form-check-label">{{ help_mpl_insurance }}</label>
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>{{ legend_uninstall }}</legend>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_delete_data }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-check form-switch">
+                      <input type="checkbox" name="csomagpiac[delete_data]" value="1" id="input-delete-data" class="form-check-input"{% if s.delete_data %} checked{% endif %}/>
+                      <label for="input-delete-data" class="form-check-label">{{ help_delete_data }}</label>
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+
+            {# ============================================================ Szállítási módok #}
+            <div id="tab-methods" class="tab-pane">
+              <div class="accordion" id="csp-methods">
+                {% for carrier in carriers %}
+                  {% set m = carrier.method %}
+                  {% set base = 'csomagpiac[methods][' ~ carrier.key ~ ']' %}
+                  {% set id = carrier.key|replace({'_': '-'}) %}
+                  <div class="accordion-item">
+                    <h2 class="accordion-header">
+                      <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#csp-method-{{ id }}">
+                        <span class="badge {% if m.status %}bg-success{% else %}bg-secondary{% endif %} me-2" data-csp-badge>{{ m.status ? text_yes : text_no }}</span>
+                        <strong>{{ carrier.label }}</strong>
+                        <span class="text-muted ms-2 small">{{ carrier.kind_text }}</span>
+                        {% if carrier.allowed is same as(false) %}<span class="badge bg-warning text-dark ms-2">{{ text_not_in_account }}</span>{% endif %}
+                      </button>
+                    </h2>
+                    <div id="csp-method-{{ id }}" class="accordion-collapse collapse" data-bs-parent="#csp-methods">
+                      <div class="accordion-body">
+                        {% if carrier.rules %}<div class="alert alert-info py-2 small"><strong>{{ text_rules_info }}:</strong> {{ carrier.rules }}</div>{% endif %}
+                        <div class="row mb-3">
+                          <label class="col-sm-3 col-form-label">{{ entry_method_status }}</label>
+                          <div class="col-sm-9">
+                            <div class="form-check form-switch form-switch-lg">
+                              <input type="checkbox" name="{{ base }}[status]" value="1" id="input-{{ id }}-status" class="form-check-input" data-csp-status{% if m.status %} checked{% endif %}/>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="row mb-3">
+                          <label for="input-{{ id }}-title" class="col-sm-3 col-form-label">{{ entry_title }}</label>
+                          <div class="col-sm-9"><input type="text" name="{{ base }}[title]" value="{{ m.title|e }}" id="input-{{ id }}-title" class="form-control"/></div>
+                        </div>
+                        <div class="row mb-3">
+                          <label for="input-{{ id }}-geo-zone-id" class="col-sm-3 col-form-label">{{ entry_geo_zone }}</label>
+                          <div class="col-sm-9">
+                            <select name="{{ base }}[geo_zone_id]" id="input-{{ id }}-geo-zone-id" class="form-select">
+                              <option value="0">{{ text_all_zones }}</option>
+                              {% for geo_zone in geo_zones %}
+                                <option value="{{ geo_zone.geo_zone_id }}"{% if geo_zone.geo_zone_id == m.geo_zone_id %} selected{% endif %}>{{ geo_zone.name|e }}</option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                        </div>
+                        <div class="row mb-3">
+                          <label for="input-{{ id }}-cost-by" class="col-sm-3 col-form-label">{{ entry_cost_by }}</label>
+                          <div class="col-sm-9">
+                            <select name="{{ base }}[cost_by]" id="input-{{ id }}-cost-by" class="form-select" data-csp-cost-by>
+                              {% for value, name in cost_by_options %}
+                                <option value="{{ value }}"{% if value == m.cost_by %} selected{% endif %}>{{ name }}</option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                        </div>
+                        <div class="row mb-3">
+                          <label for="input-{{ id }}-cost" class="col-sm-3 col-form-label">{{ entry_cost }}</label>
+                          <div class="col-sm-9">
+                            <input type="text" name="{{ base }}[cost]" value="{{ m.cost }}" id="input-{{ id }}-cost" class="form-control" inputmode="decimal"/>
+                            <div id="error-{{ id }}-cost" class="invalid-feedback"></div>
+                          </div>
+                        </div>
+                        {% for field, rules in {'weight_rules': m.weight_rules_list, 'total_rules': m.total_rules_list} %}
+                          {% set fid = field|replace({'_': '-'}) %}
+                          <div class="row mb-3" data-csp-rules="{{ field }}">
+                            <label class="col-sm-3 col-form-label">{{ field == 'weight_rules' ? entry_weight_rules : entry_total_rules }}</label>
+                            <div class="col-sm-9" id="input-{{ id }}-{{ fid }}">
+                              <table class="table table-sm align-middle mb-1 csp-rules">
+                                <thead><tr><th>{{ text_rule_above }}</th><th>{{ text_rule_price }}</th><th></th></tr></thead>
+                                <tbody>
+                                  {% for rule in rules %}
+                                    <tr>
+                                      <td><input type="text" name="{{ base }}[{{ field }}][limit][]" value="{{ rule.limit }}" class="form-control form-control-sm" inputmode="decimal"/></td>
+                                      <td><input type="text" name="{{ base }}[{{ field }}][price][]" value="{{ rule.price }}" class="form-control form-control-sm" inputmode="decimal"/></td>
+                                      <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-csp-remove-rule><i class="fa-solid fa-minus-circle"></i></button></td>
+                                    </tr>
+                                  {% endfor %}
+                                </tbody>
+                              </table>
+                              <button type="button" class="btn btn-outline-primary btn-sm" data-csp-add-rule data-name="{{ base }}[{{ field }}]"><i class="fa-solid fa-plus-circle"></i> {{ text_add_rule }}</button>
+                              <div id="error-{{ id }}-{{ fid }}" class="invalid-feedback"></div>
+                            </div>
+                          </div>
+                        {% endfor %}
+                        <div class="row mb-3">
+                          <label for="input-{{ id }}-free-min" class="col-sm-3 col-form-label">{{ entry_free_min }}</label>
+                          <div class="col-sm-9">
+                            <input type="text" name="{{ base }}[free_min]" value="{{ m.free_min }}" id="input-{{ id }}-free-min" class="form-control" inputmode="decimal"/>
+                            <div id="error-{{ id }}-free-min" class="invalid-feedback"></div>
+                            <div class="form-text">{{ help_free_min }}</div>
+                          </div>
+                        </div>
+                        <div class="row mb-3">
+                          <label for="input-{{ id }}-max-weight" class="col-sm-3 col-form-label">{{ entry_max_weight }}</label>
+                          <div class="col-sm-9">
+                            <input type="text" name="{{ base }}[max_weight]" value="{{ m.max_weight }}" id="input-{{ id }}-max-weight" class="form-control" inputmode="decimal"/>
+                            <div id="error-{{ id }}-max-weight" class="invalid-feedback"></div>
+                            <div class="form-text">{{ help_max_weight }}</div>
+                          </div>
+                        </div>
+                        <div class="row mb-3">
+                          <label for="input-{{ id }}-cod-cost" class="col-sm-3 col-form-label">{{ entry_cod_cost }}</label>
+                          <div class="col-sm-9">
+                            <input type="text" name="{{ base }}[cod_cost]" value="{{ m.cod_cost }}" id="input-{{ id }}-cod-cost" class="form-control" inputmode="decimal"/>
+                            <div id="error-{{ id }}-cod-cost" class="invalid-feedback"></div>
+                          </div>
+                        </div>
+                        {% if carrier.automata %}
+                          <div class="row mb-3">
+                            <label class="col-sm-3 col-form-label">{{ entry_automata }}</label>
+                            <div class="col-sm-9">
+                              <div class="form-check form-switch">
+                                <input type="checkbox" name="{{ base }}[automata]" value="1" id="input-{{ id }}-automata" class="form-check-input"{% if m.automata %} checked{% endif %}/>
+                                <label for="input-{{ id }}-automata" class="form-check-label">{{ help_automata }}</label>
+                              </div>
+                            </div>
+                          </div>
+                        {% endif %}
+                        <div class="row mb-0">
+                          <label for="input-{{ id }}-sort-order" class="col-sm-3 col-form-label">{{ entry_sort_order }}</label>
+                          <div class="col-sm-9"><input type="text" name="{{ base }}[sort_order]" value="{{ m.sort_order }}" id="input-{{ id }}-sort-order" class="form-control"/></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+
+            {# ============================================================ Csomagpontok és térkép #}
+            <div id="tab-points" class="tab-pane">
+              <fieldset>
+                <legend>{{ tab_points }}</legend>
+                <p class="text-muted">{{ text_points_intro }}</p>
+                <div id="csp-points">
+                  <table class="table table-sm table-bordered w-auto">
+                    <thead><tr><th>{{ column_carrier }}</th><th class="text-end">{{ column_points }}</th></tr></thead>
+                    <tbody>
+                      {% for row in points.rows %}
+                        <tr><td>{{ row.label }}</td><td class="text-end">{{ row.count }}</td></tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                  <p class="mb-1">{{ points.total ? text_points_total|format(points.total) : text_points_none }} · {{ text_points_last|format(points.synced_at) }}</p>
+                  {% if points.error %}<div class="alert alert-danger py-2">{{ text_last_error|format(points.error|e) }}</div>{% endif %}
+                </div>
+                <div class="progress mb-2 d-none" id="csp-points-progress" style="height: 1.25rem;">
+                  <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%">0%</div>
+                </div>
+                <button type="button" id="button-points-sync" class="btn btn-outline-primary btn-sm"{% if not has_token %} disabled{% endif %}><i class="fa-solid fa-rotate"></i> {{ button_sync_points }}</button>
+              </fieldset>
+              <fieldset class="mt-4">
+                <legend>{{ legend_map }}</legend>
+                <p class="text-muted">{{ text_map_intro }}</p>
+                <div class="row mb-3">
+                  <label for="input-map-tile-url" class="col-sm-3 col-form-label">{{ entry_tile_url }}</label>
+                  <div class="col-sm-9">
+                    <input type="text" name="csomagpiac[map_tile_url]" value="{{ s.map_tile_url|e }}" id="input-map-tile-url" class="form-control"/>
+                    <div id="error-map-tile-url" class="invalid-feedback"></div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-map-tile-attribution" class="col-sm-3 col-form-label">{{ entry_tile_attribution }}</label>
+                  <div class="col-sm-9">
+                    <input type="text" name="csomagpiac[map_tile_attribution]" value="{{ s.map_tile_attribution|e }}" id="input-map-tile-attribution" class="form-control"/>
+                    <div class="form-text">{{ help_tile_attribution }}</div>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+
+            {# ============================================================ Pannon XP #}
+            <div id="tab-pannonxp" class="tab-pane">
+              <p class="text-muted">{{ text_pxp_intro }}</p>
+              {% for field, label in {'pxp_category_id': entry_pxp_category, 'pxp_box_length': entry_pxp_box_length, 'pxp_box_width': entry_pxp_box_width, 'pxp_box_height': entry_pxp_box_height, 'pxp_min_weight': entry_pxp_min_weight} %}
+                {% set fid = field|replace({'_': '-'}) %}
+                <div class="row mb-3">
+                  <label for="input-{{ fid }}" class="col-sm-3 col-form-label">{{ label }}</label>
+                  <div class="col-sm-9">
+                    <input type="text" name="csomagpiac[{{ field }}]" value="{{ s[field] }}" id="input-{{ fid }}" class="form-control" inputmode="decimal"/>
+                    <div id="error-{{ fid }}" class="invalid-feedback"></div>
+                    {% if field == 'pxp_min_weight' %}<div class="form-text">{{ help_pxp_min_weight }}</div>{% endif %}
+                  </div>
+                </div>
+              {% endfor %}
+              <div class="row mb-3">
+                <label class="col-sm-3 col-form-label">{{ entry_pxp_sms }}</label>
+                <div class="col-sm-9">
+                  <div class="form-check form-switch">
+                    <input type="checkbox" name="csomagpiac[pxp_sms_notification]" value="1" id="input-pxp-sms" class="form-check-input"{% if s.pxp_sms_notification %} checked{% endif %}/>
+                    <label for="input-pxp-sms" class="form-check-label">{{ help_pxp_sms }}</label>
+                  </div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-3 col-form-label">{{ entry_pxp_insurance }}</label>
+                <div class="col-sm-9">
+                  <div class="form-check form-switch">
+                    <input type="checkbox" name="csomagpiac[pxp_insurance]" value="1" id="input-pxp-insurance" class="form-check-input"{% if s.pxp_insurance %} checked{% endif %}/>
+                    <label for="input-pxp-insurance" class="form-check-label">{{ help_pxp_insurance }}</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {# ============================================================ Packeta #}
+            <div id="tab-packeta" class="tab-pane">
+              <p class="text-muted">{{ text_packeta_intro }}</p>
+              {% if not packeta_known %}<div class="alert alert-warning py-2">{{ text_packeta_unknown }}</div>{% endif %}
+              {% if packeta_cod_blocked %}<div class="alert alert-info py-2 small">{{ text_packeta_cod_blocked|format(packeta_cod_blocked|join(', ')|e) }}</div>{% endif %}
+              <div class="row mb-3">
+                <label class="col-sm-3 col-form-label">{{ text_packeta_countries }}</label>
+                <div class="col-sm-9">
+                  <div class="d-flex flex-wrap gap-3">
+                    {% for country in packeta_countries %}
+                      <div class="form-check">
+                        <input type="checkbox" name="csomagpiac[packeta_point_countries][]" value="{{ country }}" id="input-packeta-{{ country }}" class="form-check-input"{% if country in s.packeta_point_countries %} checked{% endif %}/>
+                        <label for="input-packeta-{{ country }}" class="form-check-label">{{ country }}</label>
+                      </div>
+                    {% endfor %}
+                  </div>
+                  <div class="form-text">{{ text_packeta_countries_help }}</div>
+                </div>
+              </div>
+              <div class="row mb-3">
+                <label class="col-sm-3 col-form-label">{{ entry_packeta_size }}</label>
+                <div class="col-sm-9">
+                  <div class="input-group" id="input-packeta-size-length">
+                    <input type="text" name="csomagpiac[packeta_size_length]" value="{{ s.packeta_size_length }}" placeholder="{{ entry_length }}" class="form-control" inputmode="decimal"/>
+                    <span class="input-group-text">×</span>
+                    <input type="text" name="csomagpiac[packeta_size_width]" value="{{ s.packeta_size_width }}" placeholder="{{ entry_width }}" class="form-control" inputmode="decimal"/>
+                    <span class="input-group-text">×</span>
+                    <input type="text" name="csomagpiac[packeta_size_height]" value="{{ s.packeta_size_height }}" placeholder="{{ entry_height }}" class="form-control" inputmode="decimal"/>
+                    <span class="input-group-text">cm</span>
+                  </div>
+                  <div id="error-packeta-size-length" class="invalid-feedback"></div>
+                  <div class="form-text">{{ help_packeta_size }}</div>
+                </div>
+              </div>
+            </div>
+
+            {# ============================================================ Követés és státuszok #}
+            <div id="tab-tracking" class="tab-pane">
+              <fieldset>
+                <legend>{{ legend_tracking }}</legend>
+                <p class="text-muted">{{ text_tracking_intro }}</p>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_tracking_history }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-check form-switch">
+                      <input type="checkbox" name="csomagpiac[tracking_history]" value="1" id="input-tracking-history" class="form-check-input"{% if s.tracking_history %} checked{% endif %}/>
+                      <label for="input-tracking-history" class="form-check-label">{{ help_tracking_history }}</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_tracking_notify }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-check form-switch">
+                      <input type="checkbox" name="csomagpiac[tracking_notify]" value="1" id="input-tracking-notify" class="form-check-input"{% if s.tracking_notify %} checked{% endif %}/>
+                      <label for="input-tracking-notify" class="form-check-label">{{ help_tracking_notify }}</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-tracking-text" class="col-sm-3 col-form-label">{{ entry_tracking_text }}</label>
+                  <div class="col-sm-9">
+                    <textarea name="csomagpiac[tracking_text]" rows="3" id="input-tracking-text" class="form-control">{{ s.tracking_text|e }}</textarea>
+                    <div class="form-text">{{ help_tracking_text }}</div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset class="mt-4">
+                <legend>{{ legend_status_sync }}</legend>
+                <p class="text-muted">{{ text_status_intro }}</p>
+                <div class="row mb-3">
+                  <label for="input-status-sync" class="col-sm-3 col-form-label">{{ entry_status_sync }}</label>
+                  <div class="col-sm-9">
+                    <select name="csomagpiac[status_sync]" id="input-status-sync" class="form-select">
+                      <option value="disabled"{% if s.status_sync == 'disabled' %} selected{% endif %}>{{ text_sync_disabled }}</option>
+                      <option value="once_per_day"{% if s.status_sync == 'once_per_day' %} selected{% endif %}>{{ text_sync_daily }}</option>
+                      <option value="twice_per_day"{% if s.status_sync == 'twice_per_day' %} selected{% endif %}>{{ text_sync_twice }}</option>
+                      <option value="hourly"{% if s.status_sync == 'hourly' %} selected{% endif %}>{{ text_sync_hourly }}</option>
+                    </select>
+                    <div class="form-text">{{ text_status_last|format(status_last_run) }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_status_excluded }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-control p-0" style="height: 150px; overflow: auto;">
+                      <table class="table table-sm table-borderless m-0">
+                        <tbody>
+                          {% for order_status in order_statuses %}
+                            <tr><td>
+                              <div class="form-check">
+                                <input type="checkbox" name="csomagpiac[status_sync_excluded][]" value="{{ order_status.order_status_id }}" id="input-excluded-{{ order_status.order_status_id }}" class="form-check-input"{% if order_status.order_status_id in s.status_sync_excluded %} checked{% endif %}/>
+                                <label for="input-excluded-{{ order_status.order_status_id }}" class="form-check-label">{{ order_status.name|e }}</label>
+                              </div>
+                            </td></tr>
+                          {% endfor %}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="form-text">{{ help_status_excluded }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-sm-3"></div>
+                  <div class="col-sm-9"><button type="button" id="button-status-sync" class="btn btn-outline-primary btn-sm"{% if not has_token %} disabled{% endif %}><i class="fa-solid fa-rotate"></i> {{ button_sync_status }}</button></div>
+                </div>
+              </fieldset>
+              <fieldset class="mt-4">
+                <legend>{{ legend_status_mapping }}</legend>
+                <table class="table table-sm align-middle w-auto">
+                  <thead><tr><th>{{ column_shipment_status }}</th><th>{{ column_order_status }}</th></tr></thead>
+                  <tbody>
+                    {% for status_id, label in shipment_statuses %}
+                      <tr>
+                        <td>{{ label }}</td>
+                        <td>
+                          <select name="csomagpiac[status_mapping][{{ status_id }}]" class="form-select form-select-sm">
+                            <option value="0">{{ text_no_change }}</option>
+                            {% for order_status in order_statuses %}
+                              <option value="{{ order_status.order_status_id }}"{% if status_mapping[status_id] is defined and status_mapping[status_id] == order_status.order_status_id %} selected{% endif %}>{{ order_status.name|e }}</option>
+                            {% endfor %}
+                          </select>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_status_mapping_notify }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-check form-switch">
+                      <input type="checkbox" name="csomagpiac[status_mapping_notify]" value="1" id="input-status-mapping-notify" class="form-check-input"{% if s.status_mapping_notify %} checked{% endif %}/>
+                      <label for="input-status-mapping-notify" class="form-check-label">{{ help_status_mapping_notify }}</label>
+                    </div>
+                  </div>
+                </div>
+              </fieldset>
+              <fieldset class="mt-4">
+                <legend>{{ legend_cron }}</legend>
+                <p class="text-muted mb-0">{{ text_cron|format(cron_command|e) }}</p>
+              </fieldset>
+            </div>
+
+            {# ============================================================ Napló #}
+            <div id="tab-log" class="tab-pane">
+              <p class="text-muted">{{ text_log_intro }}</p>
+              <div class="row mb-3">
+                <label class="col-sm-3 col-form-label">{{ entry_debug_log }}</label>
+                <div class="col-sm-9">
+                  <div class="form-check form-switch">
+                    <input type="checkbox" name="csomagpiac[debug_log]" value="1" id="input-debug-log" class="form-check-input"{% if s.debug_log %} checked{% endif %}/>
+                    <label for="input-debug-log" class="form-check-label">{{ help_debug_log }}</label>
+                  </div>
+                </div>
+              </div>
+              <div class="mb-2 d-flex gap-2 align-items-center">
+                <a href="{{ url_log_download }}" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-download"></i> {{ button_log_download }}</a>
+                <button type="button" id="button-log-refresh" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-rotate"></i> {{ button_log_refresh }}</button>
+                <button type="button" id="button-log-clear" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-trash-can"></i> {{ button_log_clear }}</button>
+                <span class="text-muted small" id="csp-log-count">{{ text_log_count|format(log_count) }}</span>
+              </div>
+              <div class="table-responsive" style="max-height: 480px; overflow: auto;">
+                <table class="table table-sm table-striped small csp-log">
+                  <thead><tr><th style="width: 160px;">{{ column_date }}</th><th style="width: 80px;">{{ column_level }}</th><th>{{ column_message }}</th></tr></thead>
+                  <tbody id="csp-log-rows">
+                    {% for row in log %}
+                      <tr>
+                        <td class="text-nowrap">{{ row.date }}</td>
+                        <td><span class="badge {% if row.level == 'error' %}bg-danger{% elseif row.level == 'warning' %}bg-warning text-dark{% elseif row.level == 'debug' %}bg-secondary{% else %}bg-info text-dark{% endif %}">{{ row.level }}</span></td>
+                        <td>{{ row.message|e }}{% if row.context %}<details><summary class="text-muted">context</summary><pre class="mb-0 small">{{ row.context|e }}</pre></details>{% endif %}</td>
+                      </tr>
+                    {% else %}
+                      <tr><td colspan="3" class="text-center text-muted">{{ text_log_empty }}</td></tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script type="text/javascript"><!--
+(function ($) {
+    var urls = {
+        account: '{{ url_account|replace({'&amp;': '&'}) }}',
+        pointsStart: '{{ url_points_start|replace({'&amp;': '&'}) }}',
+        pointsStep: '{{ url_points_step|replace({'&amp;': '&'}) }}',
+        statusSync: '{{ url_status_sync|replace({'&amp;': '&'}) }}',
+        log: '{{ url_log|replace({'&amp;': '&'}) }}',
+        logClear: '{{ url_log_clear|replace({'&amp;': '&'}) }}'
+    };
+    var text = {
+        running: '{{ text_points_running|escape('js') }}',
+        confirmClear: '{{ text_confirm_clear|escape('js') }}',
+        empty: '{{ text_log_empty|escape('js') }}',
+        count: '{{ text_log_count|escape('js') }}'
+    };
+
+    function alertBox(type, message) {
+        var icon = type === 'success' ? 'fa-circle-check' : (type === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-exclamation');
+        $('#alert').prepend('<div class="alert alert-' + type + ' alert-dismissible"><i class="fa-solid ' + icon + '"></i> ' + message + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+    }
+
+    function escapeHtml(value) {
+        return $('<div/>').text(value == null ? '' : String(value)).html();
+    }
+
+    // Mentés
+    $('#form-csomagpiac').on('submit', function (e) {
+        e.preventDefault();
+        var form = this;
+        var button = $('button[form="form-csomagpiac"]');
+
+        $.ajax({
+            url: $(form).attr('action').replaceAll('&amp;', '&'),
+            type: 'post',
+            data: $(form).serialize(),
+            dataType: 'json',
+            beforeSend: function () { button.button('loading'); },
+            complete: function () { button.button('reset'); },
+            success: function (json) {
+                $('.alert-dismissible').remove();
+                $(form).find('.is-invalid').removeClass('is-invalid');
+                $(form).find('.invalid-feedback').removeClass('d-block');
+
+                if (typeof json.error === 'string') {
+                    alertBox('danger', json.error);
+                } else if (json.error) {
+                    if (json.error.warning) { alertBox('danger', json.error.warning); }
+
+                    var first = null;
+
+                    for (var key in json.error) {
+                        if (key === 'warning') { continue; }
+                        var id = key.replaceAll('_', '-');
+                        var input = $('#input-' + id);
+                        input.addClass('is-invalid').find('.form-control').addClass('is-invalid');
+                        $('#error-' + id).html(json.error[key]).addClass('d-block');
+                        first = first || input;
+                    }
+
+                    if (first && first.length) {
+                        var pane = first.closest('.tab-pane');
+                        $('a[href="#' + pane.attr('id') + '"]').tab('show');
+                        var collapse = first.closest('.accordion-collapse');
+                        if (collapse.length) { bootstrap.Collapse.getOrCreateInstance(collapse[0]).show(); }
+                    }
+                }
+
+                if (json.success) { alertBox('success', json.success); }
+                if (json.warning) { alertBox('warning', json.warning); }
+                if (json.reload) { window.setTimeout(function () { location.reload(); }, 1200); }
+            },
+            error: function (xhr) { alertBox('danger', xhr.statusText); }
+        });
+    });
+
+    // Mód kapcsoló → jelvény
+    $('[data-csp-status]').on('change', function () {
+        var badge = $(this).closest('.accordion-item').find('[data-csp-badge]');
+        badge.toggleClass('bg-success', this.checked).toggleClass('bg-secondary', !this.checked).text(this.checked ? '{{ text_yes|escape('js') }}' : '{{ text_no|escape('js') }}');
+    });
+
+    // Díjsávok
+    $(document).on('click', '[data-csp-add-rule]', function () {
+        var name = $(this).data('name');
+        $(this).siblings('table').find('tbody').append(
+            '<tr><td><input type="text" name="' + name + '[limit][]" value="" class="form-control form-control-sm" inputmode="decimal"/></td>' +
+            '<td><input type="text" name="' + name + '[price][]" value="" class="form-control form-control-sm" inputmode="decimal"/></td>' +
+            '<td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-csp-remove-rule><i class="fa-solid fa-minus-circle"></i></button></td></tr>'
+        );
+    });
+
+    $(document).on('click', '[data-csp-remove-rule]', function () {
+        $(this).closest('tr').remove();
+    });
+
+    function toggleRules(select) {
+        var value = $(select).val();
+        var body = $(select).closest('.accordion-body');
+        body.find('[data-csp-rules="weight_rules"]').toggle(value === 'weight' || value === 'all_smaller_wins' || value === 'all_bigger_wins');
+        body.find('[data-csp-rules="total_rules"]').toggle(value === 'order_total' || value === 'all_smaller_wins' || value === 'all_bigger_wins');
+    }
+
+    $('[data-csp-cost-by]').each(function () { toggleRules(this); }).on('change', function () { toggleRules(this); });
+
+    // Kapcsolat ellenőrzése
+    $('#button-account').on('click', function () {
+        var button = $(this);
+        $.ajax({
+            url: urls.account, type: 'post', dataType: 'json',
+            beforeSend: function () { button.button('loading'); },
+            complete: function () { button.button('reset'); },
+            success: function (json) {
+                $('.alert-dismissible').remove();
+                if (json.error) { alertBox('danger', json.error); }
+                if (json.success) { alertBox('success', json.success); window.setTimeout(function () { location.reload(); }, 1000); }
+            }
+        });
+    });
+
+    // Csomagpontok szinkronja
+    $('#button-points-sync').on('click', function () {
+        var button = $(this);
+        var bar = $('#csp-points-progress');
+
+        function progress(value) {
+            bar.removeClass('d-none').find('.progress-bar').css('width', value + '%').text(value + '%');
+        }
+
+        function step() {
+            $.ajax({ url: urls.pointsStep, type: 'post', dataType: 'json' }).done(function (json) {
+                progress(json.progress || 0);
+
+                if (json.status === 'running') {
+                    step();
+                    return;
+                }
+
+                button.button('reset');
+                bar.addClass('d-none');
+
+                if (json.error) { alertBox('danger', json.error); }
+                if (json.success) { alertBox('success', json.success); window.setTimeout(function () { location.reload(); }, 1200); }
+            }).fail(function (xhr) {
+                button.button('reset');
+                alertBox('danger', xhr.statusText);
+            });
+        }
+
+        $('.alert-dismissible').remove();
+        button.button('loading');
+        progress(0);
+
+        $.ajax({ url: urls.pointsStart, type: 'post', dataType: 'json' }).done(function (json) {
+            if (json.error) {
+                button.button('reset');
+                bar.addClass('d-none');
+                alertBox('danger', json.error);
+                return;
+            }
+
+            step();
+        }).fail(function (xhr) {
+            button.button('reset');
+            alertBox('danger', xhr.statusText);
+        });
+    });
+
+    // Státusz szinkron
+    $('#button-status-sync').on('click', function () {
+        var button = $(this);
+        $.ajax({
+            url: urls.statusSync, type: 'post', dataType: 'json',
+            beforeSend: function () { button.button('loading'); },
+            complete: function () { button.button('reset'); },
+            success: function (json) {
+                $('.alert-dismissible').remove();
+                if (json.error) { alertBox('danger', json.error); }
+                if (json.success) { alertBox('success', json.success); }
+            }
+        });
+    });
+
+    // Napló
+    function renderLog(json) {
+        var rows = json.rows || [];
+        var tbody = $('#csp-log-rows').empty();
+
+        if (!rows.length) {
+            tbody.append('<tr><td colspan="3" class="text-center text-muted">' + text.empty + '</td></tr>');
+        }
+
+        rows.forEach(function (row) {
+            var badge = row.level === 'error' ? 'bg-danger' : (row.level === 'warning' ? 'bg-warning text-dark' : (row.level === 'debug' ? 'bg-secondary' : 'bg-info text-dark'));
+            var context = row.context ? '<details><summary class="text-muted">context</summary><pre class="mb-0 small">' + escapeHtml(row.context) + '</pre></details>' : '';
+            tbody.append('<tr><td class="text-nowrap">' + escapeHtml(row.date) + '</td><td><span class="badge ' + badge + '">' + escapeHtml(row.level) + '</span></td><td>' + escapeHtml(row.message) + context + '</td></tr>');
+        });
+
+        $('#csp-log-count').text(text.count.replace('%s', json.count || 0));
+    }
+
+    $('#button-log-refresh').on('click', function () {
+        $.getJSON(urls.log, renderLog);
+    });
+
+    $('#button-log-clear').on('click', function () {
+        if (!confirm(text.confirmClear)) { return; }
+        $.ajax({ url: urls.logClear, type: 'post', dataType: 'json' }).done(function (json) {
+            $('.alert-dismissible').remove();
+            if (json.error) { alertBox('danger', json.error); }
+            if (json.success) { alertBox('success', json.success); $.getJSON(urls.log, renderLog); }
+        });
+    });
+
+    // A hash-ben megadott fül megnyitása (pl. #tab-log)
+    if (location.hash && $('a[href="' + location.hash + '"]').length) {
+        $('a[href="' + location.hash + '"]').tab('show');
+    }
+})(jQuery);
+//--></script>
+{{ footer }}
