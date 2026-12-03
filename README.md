@@ -54,6 +54,7 @@ src/                    a telepítőcsomag tartalma (install.json + admin, catal
 tests/run.php           függőség nélküli egységtesztek (php tests/run.php)
 tools/build.php         telepítőcsomag készítése a dist/ mappába
 tools/extract-strings.php  a könyvtár magyar fordításainak ellenőrzése
+tools/render-guide.js   az útmutató PDF-je a docs/guide.html-ből (Chrome + pdftotext)
 docs/                   felhasználói útmutató (HTML forrás, képek, PDF)
 ```
 

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Csomagpiac for OpenCart 1.0 – Telepítési és felhasználói útmutató</title>
+<style>
+	@page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+	:root { --brand: #e8590c; --ink: #1f2933; --muted: #5f6b7a; --line: #d9dee5; --soft: #f5f7fa; }
+	* { box-sizing: border-box; }
+	html { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 10.2pt; color: var(--ink); line-height: 1.5; }
+	body { margin: 0; }
+	h1, h2, h3 { line-height: 1.25; color: var(--ink); }
+	h1 { font-size: 20pt; margin: 0 0 6mm; padding-bottom: 2.5mm; border-bottom: 2px solid var(--brand); break-after: avoid; }
+	h1 .num { color: var(--brand); margin-right: 3mm; }
+	h2 { font-size: 13pt; margin: 7mm 0 2mm; break-after: avoid; }
+	h3 { font-size: 11pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+	p { margin: 0 0 2.6mm; }
+	ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+	li { margin-bottom: 1mm; }
+	code, .path { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 1.2mm; }
+	pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 2.5mm 3mm; white-space: pre-wrap; word-break: break-all; break-inside: avoid; }
+	.ui { font-weight: 600; }
+	.chapter { break-before: page; }
+	figure { margin: 3mm 0 5mm; break-inside: avoid; text-align: center; }
+	figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+	figure:not([class]) img { width: 86%; }
+	figure.w80 img { width: 76%; }
+	figure.w30 img { width: 30%; }
+	figure.w70 img { width: 70%; }
+	figure.w60 img { width: 60%; }
+	figure.w50 img { width: 50%; }
+	figure.w40 img { width: 40%; }
+	figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 1.5mm; }
+	table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.2pt; break-inside: auto; }
+	th, td { border: 1px solid var(--line); padding: 1.4mm 2mm; text-align: left; vertical-align: top; }
+	th { background: var(--soft); font-weight: 600; }
+	tr { break-inside: avoid; }
+	td:first-child { white-space: nowrap; }
+	td.wrap { white-space: normal; }
+	.note, .tip, .warn { border-left: 4px solid; border-radius: 3px; padding: 2.2mm 3.5mm; margin: 3mm 0 4mm; break-inside: avoid; }
+	.note { border-color: #3b82f6; background: #eff6ff; }
+	.tip { border-color: #16a34a; background: #f0fdf4; }
+	.warn { border-color: #d97706; background: #fffbeb; }
+	.note b:first-child, .tip b:first-child, .warn b:first-child { margin-right: 1mm; }
+	.steps { counter-reset: step; list-style: none; padding-left: 0; }
+	.steps > li { counter-increment: step; position: relative; padding-left: 9mm; margin-bottom: 2.4mm; }
+	.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 6mm; height: 6mm; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 8.6pt; display: flex; align-items: center; justify-content: center; }
+
+	/* Címlap */
+	.cover { height: 257mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+	.cover .band { background: var(--brand); color: #fff; border-radius: 6px; padding: 18mm 14mm 16mm; margin-top: 30mm; }
+	.cover .kicker { font-size: 11pt; letter-spacing: .12em; text-transform: uppercase; opacity: .9; margin-bottom: 4mm; }
+	.cover .title { font-size: 30pt; font-weight: 700; line-height: 1.1; margin: 0 0 5mm; color: #fff; }
+	.cover .subtitle { font-size: 15pt; font-weight: 400; margin: 0; }
+	.cover .meta { color: var(--muted); font-size: 9.5pt; border-top: 1px solid var(--line); padding-top: 4mm; }
+	.cover .meta table { width: auto; font-size: 9.5pt; margin: 0; }
+	.cover .meta td { border: 0; padding: .6mm 6mm .6mm 0; }
+
+	/* Tartalom */
+	.toc { break-after: page; }
+	.toc ol { list-style: none; padding: 0; margin: 0; }
+	.toc > ol > li { margin: 2.2mm 0 0; font-weight: 600; }
+	.toc ol ol { margin: .6mm 0 0 8mm; }
+	.toc ol ol li { font-weight: 400; margin: .4mm 0; }
+	.toc a { color: inherit; text-decoration: none; display: flex; }
+	.toc a .t { flex: 0 1 auto; }
+	.toc a .dots { flex: 1 1 auto; border-bottom: 1px dotted #b8c0cc; margin: 0 2mm 1.2mm; }
+	.toc a .pg { min-width: 7mm; text-align: right; }
+	a { color: #c2410c; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+	<div class="band">
+		<div class="kicker">Csomagpiac szállítási integráció</div>
+		<p class="title">Csomagpiac for OpenCart 1.0</p>
+		<p class="subtitle">Telepítési és felhasználói útmutató</p>
+	</div>
+	<div class="meta">
+		<table>
+			<tr><td>Bővítmény verzió</td><td>1.0.0</td></tr>
+			<tr><td>Támogatott OpenCart</td><td>4.0.2.0 vagy újabb (tesztelve: 4.1.0.4)</td></tr>
+			<tr><td>PHP</td><td>8.0 vagy újabb (tesztelve: 8.3)</td></tr>
+			<tr><td>Kiadás dátuma</td><td>2026. december 3.</td></tr>
+		</table>
+		<p style="margin-top:4mm">A képernyőképek tesztkörnyezetben, a Csomagpiac demó rendszerével és minta adatokkal készültek.</p>
+	</div>
+</section>
+
+<section class="toc">
+	<h1>Tartalom</h1>
+	<ol>
+		<li><a href="#ch1"><span class="t">1. Bevezetés</span><span class="dots"></span><span class="pg"></span></a></li>
+		<li><a href="#ch2"><span class="t">2. Telepítés és frissítés</span><span class="dots"></span><span class="pg"></span></a></li>
+		<li><a href="#ch3"><span class="t">3. Beállítások</span><span class="dots"></span><span class="pg"></span></a>
+			<ol>
+				<li><a href="#ch3-1"><span class="t">3.1 Általános</span><span class="dots"></span><span class="pg"></span></a></li>
+				<li><a href="#ch3-2"><span class="t">3.2 Csomagpontok és térkép</span><span class="dots"></span><span class="pg"></span></a></li>
+				<li><a href="#ch3-3"><span class="t">3.3 Pannon XP és Packeta</span><span class="dots"></span><span class="pg"></span></a></li>
+				<li><a href="#ch3-4"><span class="t">3.4 Követés és státuszok</span><span class="dots"></span><span class="pg"></span></a></li>
+				<li><a href="#ch3-5"><span class="t">3.5 Napló</span><span class="dots"></span><span class="pg"></span></a></li>
+			</ol>
+		</li>
+		<li><a href="#ch4"><span class="t">4. Szállítási módok és árazás</span><span class="dots"></span><span class="pg"></span></a></li>
+		<li><a href="#ch5"><span class="t">5. Utánvét díja és fizetési módok</span><span class="dots"></span><span class="pg"></span></a></li>
+		<li><a href="#ch6"><span class="t">6. A vásárló szemszögéből</span><span class="dots"></span><span class="pg"></span></a></li>
+		<li><a href="#ch7"><span class="t">7. Rendelések kezelése</span><span class="dots"></span><span class="pg"></span></a>
+			<ol>
+				<li><a href="#ch7-1"><span class="t">7.1 Feladás előtt</span><span class="dots"></span><span class="pg"></span></a></li>
+				<li><a href="#ch7-2"><span class="t">7.2 Átvételi pont módosítása</span><span class="dots"></span><span class="pg"></span></a></li>
+				<li><a href="#ch7-3"><span class="t">7.3 Feladás után</span><span class="dots"></span><span class="pg"></span></a></li>
+			</ol>
+		</li>
+		<li><a href="#ch8"><span class="t">8. Pannon XP nagycsomag küldemények</span><span class="dots"></span><span class="pg"></span></a></li>
+		<li><a href="#ch9"><span class="t">9. Küldemény lista és tömeges műveletek</span><span class="dots"></span><span class="pg"></span></a></li>
+		<li><a href="#ch10"><span class="t">10. Küldeménystátuszok és ütemezett feladatok</span><span class="dots"></span><span class="pg"></span></a></li>
+		<li><a href="#ch11"><span class="t">11. Címkék, biztonság és adatvédelem</span><span class="dots"></span><span class="pg"></span></a></li>
+		<li><a href="#ch12"><span class="t">12. Eltávolítás</span><span class="dots"></span><span class="pg"></span></a></li>
+		<li><a href="#ch13"><span class="t">13. Hibaelhárítás és gyakori kérdések</span><span class="dots"></span><span class="pg"></span></a></li>
+	</ol>
+</section>
+
+<!-- 1 -->
+<section class="chapter" id="ch1">
+	<h1><span class="num">1</span>Bevezetés</h1>
+	<p>A <b>Csomagpiac for OpenCart</b> bővítmény az OpenCart 4 webáruházat köti össze a Csomagpiac szállítási szolgáltatással. A vásárló a pénztárban választ szállítási módot – csomagpontos módnál térképen választja ki az átvételi pontot –, te pedig az admin felületen egy kattintással elkészíted a címkét, követed a küldeményt, és a rendelés státusza automatikusan követheti a csomag útját.</p>
+	<p>A bővítmény a Csomagpiac for WooCommerce bővítmény funkcióit hozza OpenCartba:</p>
+	<ul>
+		<li><b>Szállítási módok:</b> DPD és MPL házhoz szállítás, DPD csomagpont, Foxpost csomagautomata / csomagpont, MPL PostaPont, csomagautomata és postán maradó küldemény, Packeta Z-BOX és Z-Pont, Pannon XP nagycsomag, valamint Packeta házhoz és átvevőpontra külföldre.</li>
+		<li><b>Árazás módonként:</b> fix díj, súly- és kosárérték-sávok, ingyenes szállítás értékhatártól, legnagyobb kosársúly, földrajzi zóna, adóosztály, utánvét díja.</li>
+		<li><b>Térképes csomagpontválasztó</b> a pénztárban: keresés irányítószámra, településre vagy címre, saját helyzet, nyitvatartás. A pontokat a bolt naponta letölti, így a térkép gyors, és az API token sosem kerül a böngészőbe.</li>
+		<li><b>Rendelés panel</b> az admin rendelés oldalán: címke vagy csak adatküldés, felvételi cím, utánvét, biztosítás, több csomag, automatából feladás, csomagméret, Pannon XP dobozok, átvételi pont módosítása, követési események, törlés.</li>
+		<li><b>Csomagpiac küldemények lista</b> az Értékesítés menüben: szűrés, tömeges címkekészítés és adatküldés, összevont címkenyomtatás (A6 vagy 4 címke egy A4-es lapon), státuszfrissítés.</li>
+		<li><b>Automatikus szinkron</b> OpenCart cronnal: csomagpontok naponta, küldeménystátuszok óránként vagy naponta, rendelésstátusz-leképezés, követési link a rendelés előzményeiben és e-mailben.</li>
+		<li><b>Napló</b> az adminban (letölthető), <b>teszt mód</b> a Csomagpiac demó rendszeréhez, magyar és angol felület.</li>
+	</ul>
+
+	<h2>Követelmények</h2>
+	<table>
+		<tr><th>Összetevő</th><th>Követelmény</th></tr>
+		<tr><td>OpenCart</td><td class="wrap">4.0.2.0 vagy újabb (tesztelve: 4.1.0.4). Az OpenCart 3.x nem támogatott.</td></tr>
+		<tr><td>PHP</td><td class="wrap">8.0 vagy újabb, <code>curl</code>, <code>json</code>, <code>mbstring</code> kiterjesztéssel</td></tr>
+		<tr><td>Csomagpiac</td><td class="wrap">Ügyfélfiók és API token (az ügyfélfelületen hozható létre); éles fiók vagy a demó rendszer</td></tr>
+		<tr><td>Cron</td><td class="wrap">Az automatikus pont- és státusz frissítéshez óránként futó szerver cron feladat (lásd a 10. fejezetet)</td></tr>
+	</table>
+
+	<div class="note"><b>Megjegyzés:</b> a szállítók és szolgáltatások listája a Csomagpiac fiókodtól függ. Ha egy szállító nincs engedélyezve a fiókodban, a hozzá tartozó szállítási módok a beállításokban jelölve vannak, és a pénztárban nem jelennek meg.</div>
+</section>
+
+<!-- 2 -->
+<section class="chapter" id="ch2">
+	<h1><span class="num">2</span>Telepítés és frissítés</h1>
+	<p>A bővítmény egy szabványos OpenCart 4 telepítőcsomag: <code>csomagpiac.ocmod.zip</code>. FTP-re vagy fájlok másolására nincs szükség.</p>
+
+	<h2>Telepítés</h2>
+	<ol class="steps">
+		<li>Jelentkezz be az OpenCart admin felületére, és nyisd meg a <span class="ui">Bővítmények → Telepítő</span> oldalt.</li>
+		<li>Kattints a <span class="ui">Feltöltés</span> gombra, és válaszd ki a <code>csomagpiac.ocmod.zip</code> fájlt. A feltöltés után a csomag megjelenik a <span class="ui">Telepített bővítmények</span> listában.</li>
+		<li>A Csomagpiac sorában kattints a zöld <span class="ui">Telepítés</span> (+) gombra. Az OpenCart ekkor bemásolja a fájlokat az <code>extension/csomagpiac</code> mappába.</li>
+	</ol>
+	<figure class="w80"><img src="img/01-installer.png" alt=""><figcaption>1. ábra – Bővítmények → Telepítő: a feltöltött és telepített Csomagpiac csomag</figcaption></figure>
+	<ol class="steps" start="4" style="counter-reset: step 3">
+		<li>Nyisd meg a <span class="ui">Bővítmények → Bővítmények</span> oldalt, és a típusválasztóban válaszd a <span class="ui">Szállítás</span> lehetőséget.</li>
+		<li>A <b>Csomagpiac</b> sorában kattints a <span class="ui">Telepítés</span> gombra, majd a <span class="ui">Szerkesztés</span> (ceruza) gombra. A telepítés létrehozza az adatbázis-táblákat, a jogosultságokat, a pénztári eseményeket, a cron feladatot és az admin menüpontot, és bekapcsolja az utánvét díja összesítőt.</li>
+	</ol>
+	<figure class="w80"><img src="img/02-shipping-extensions.png" alt=""><figcaption>2. ábra – Bővítmények → Szállítás: a Csomagpiac bővítmény telepítve</figcaption></figure>
+
+	<h2>Első beállítás röviden</h2>
+	<ol class="steps">
+		<li>Az <span class="ui">Általános</span> fülön add meg az API tokent. Teszteléshez kapcsold be a <span class="ui">Teszt mód</span> kapcsolót (demó rendszer).</li>
+		<li>Mentsd el a beállításokat, majd kattints a <span class="ui">Kapcsolat ellenőrzése</span> gombra. A kapcsolat dobozban megjelennek a fiókodban engedélyezett szállítók és a felvételi címek.</li>
+		<li>A <span class="ui">Csomagpontok és térkép</span> fülön indítsd el a csomagpontok letöltését (első alkalommal kézzel, később a cron frissíti).</li>
+		<li>A <span class="ui">Szállítási módok</span> fülön kapcsold be a kívánt módokat, és add meg a díjakat (4. fejezet).</li>
+		<li>Állítsd be a szerver cron feladatot (10. fejezet), és készíts egy próbarendelést.</li>
+	</ol>
+
+	<h2>Frissítés</h2>
+	<p>Új verzió telepítésekor töltsd fel az új <code>csomagpiac.ocmod.zip</code> csomagot a <span class="ui">Bővítmények → Telepítő</span> oldalon, és telepítsd újra. A beállítások, a csomagpontok és a küldeményadatok megmaradnak, mert ezek az adatbázisban vannak. Frissítés után érdemes az admin jobb felső sarkában a fogaskerék ikonnal a sablon gyorsítótárat (<span class="ui">Theme</span> és <span class="ui">SASS</span>) üríteni.</p>
+	<div class="warn"><b>Figyelem:</b> ha a <span class="ui">Bővítmények → Szállítás</span> oldalon a Csomagpiacot <b>eltávolítod</b> (piros gomb), az OpenCart a szállítási bővítmény beállításait is törli – API tokennel, árakkal együtt. Frissítéshez ezért ne használd az eltávolítást, csak a Telepítőben töltsd fel az új csomagot. Részletek: 12. fejezet.</div>
+</section>
+
+<!-- 3 -->
+<section class="chapter" id="ch3">
+	<h1><span class="num">3</span>Beállítások</h1>
+	<p>A beállítások a <span class="ui">Bővítmények → Bővítmények → Szállítás → Csomagpiac → Szerkesztés</span> oldalon vannak, hét fülre bontva. A módosításokat a jobb felső <span class="ui">Mentés</span> gombbal mentheted; a mentés az oldal újratöltése nélkül történik.</p>
+
+	<h2 id="ch3-1">3.1 Általános</h2>
+	<figure><img src="img/03-settings-general.png" alt=""><figcaption>3. ábra – Általános fül: kapcsolat és szállítási alapadatok</figcaption></figure>
+	<h3>Kapcsolat</h3>
+	<table>
+		<tr><th>Beállítás</th><th>Leírás</th></tr>
+		<tr><td>Állapot</td><td class="wrap">A bővítmény be- és kikapcsolása. Kikapcsolva a pénztárban nem jelenik meg Csomagpiac szállítási mód.</td></tr>
+		<tr><td>API token</td><td class="wrap">A Csomagpiac ügyfélfelületén létrehozott token. A mentett tokent a mező nem mutatja; üresen hagyva a mentett token marad.</td></tr>
+		<tr><td>Teszt mód</td><td class="wrap">Kapcsolódás a Csomagpiac demó rendszeréhez (demo.csomagpiac.hu). Éles működéshez kapcsold ki, és add meg az éles fiók tokenjét.</td></tr>
+		<tr><td>Kapcsolat ellenőrzése</td><td class="wrap">Lekéri a fiókadatokat: engedélyezett szállítók, szolgáltatások, felvételi címek. A doboz a legutóbbi frissítés idejét és az utolsó hibát is mutatja.</td></tr>
+	</table>
+	<h3>Szállítás</h3>
+	<table>
+		<tr><th>Beállítás</th><th>Leírás</th></tr>
+		<tr><td>Alapértelmezett felvételi cím</td><td class="wrap">A Csomagpiac fiókban rögzített felvételi címek közül az, ahonnan a futár elviszi a csomagokat. Rendelésenként módosítható.</td></tr>
+		<tr><td>Alapértelmezett csomagsúly</td><td class="wrap">Akkor használjuk, ha a termékeknek nincs súlya. A díjszámítás és a küldemény súlya a termékek súlyából számol (az OpenCart súlyosztályait kg-ra váltva).</td></tr>
+		<tr><td>Bolt azonosító</td><td class="wrap">Tetszőleges rövid név. Akkor kell, ha több webshop használja ugyanazt a Csomagpiac fiókot, így a rendelésszámaik nem keverednek.</td></tr>
+		<tr><td>Vásárlói megjegyzés</td><td class="wrap">Bekapcsolva a vásárló rendelési megjegyzését nem küldjük el a futárnak.</td></tr>
+	</table>
+	<figure><img src="img/04-settings-general-2.png" alt=""><figcaption>4. ábra – Általános fül: árak, címkék, biztosítás, eltávolítás</figcaption></figure>
+	<h3>Árak és adók</h3>
+	<table>
+		<tr><th>Beállítás</th><th>Leírás</th></tr>
+		<tr><td>Adóosztály</td><td class="wrap">A szállítási díjra és az utánvét díjára számított adó (pl. 27% ÁFA).</td></tr>
+		<tr><td>Az árak bruttók</td><td class="wrap">Bekapcsolva a megadott díjak az adót már tartalmazzák; a bővítmény visszaszámolja a nettót, így a vásárló pontosan a megadott összeget fizeti.</td></tr>
+		<tr><td>Utánvétes fizetési módok</td><td class="wrap">Ezeknél a fizetési módoknál (pl. <i>Utánvét</i>) számítjuk fel az utánvét díját, és a futár beszedi a rendelés végösszegét.</td></tr>
+		<tr><td>Sorrend</td><td class="wrap">A szállítási modul helye a pénztár listájában más szállítási bővítményekhez képest.</td></tr>
+	</table>
+	<h3>Címkék, biztosítás, eltávolítás</h3>
+	<table>
+		<tr><th>Beállítás</th><th>Leírás</th></tr>
+		<tr><td>Címkeformátum</td><td class="wrap"><b>A6</b> címkenyomtatóhoz vagy <b>A4</b>-es oldal.</td></tr>
+		<tr><td>Tömeges nyomtatás</td><td class="wrap">Összevont nyomtatásnál 4 A6-os címke egy A4-es lapon, vagy címkénként külön oldal.</td></tr>
+		<tr><td>MPL / Pannon XP biztosítás</td><td class="wrap">Bekapcsolva a rendelés értéke biztosított értékként megy. Rendelésenként módosítható.</td></tr>
+		<tr><td>Adatok törlése</td><td class="wrap">Bekapcsolva a bővítmény eltávolításakor a csomagpontok, küldeményadatok, a napló és a címkék is törlődnek.</td></tr>
+	</table>
+
+	<h2 id="ch3-2">3.2 Csomagpontok és térkép</h2>
+	<figure><img src="img/06-settings-points.png" alt=""><figcaption>5. ábra – Csomagpontok és térkép fül</figcaption></figure>
+	<p>A fiókodban engedélyezett szállítók csomagpontjait a bolt letölti és a saját adatbázisában tárolja. A pénztári térkép ebből a helyi listából dolgozik: gyors, és az API token sosem kerül a böngészőbe. A fülön szállítónként látod a pontok számát és az utolsó szinkron idejét; a <span class="ui">Csomagpontok szinkronizálása most</span> gombbal kézzel is frissítheted őket (a folyamat százalékos állapotot mutat). Automatikusan a cron frissíti őket naponta.</p>
+	<h3>Térkép</h3>
+	<p>A térkép alapértelmezésként OpenStreetMap csempéket használ. Forgalmas webshopnál válassz kereskedelmi használatot is engedő csempeszolgáltatót (pl. MapTiler, Stadia Maps), és add meg a <span class="ui">Csempe URL</span> mezőben, például <code>https://api.maptiler.com/maps/streets/{z}/{x}/{y}.png?key=KULCS</code>. A <span class="ui">Forrásmegjelölés</span> a térkép sarkában jelenik meg; HTML hivatkozás megengedett.</p>
+
+	<h2 id="ch3-3">3.3 Pannon XP és Packeta</h2>
+	<figure><img src="img/07-settings-pannonxp.png" alt=""><figcaption>6. ábra – Pannon XP fül</figcaption></figure>
+	<p>A Pannon XP legfeljebb 39 kg-os dobozokat szállít házhoz. Minden rendelés alapból egy dobozként megy (a nehezebb rendelés több dobozra bontva); a dobozok a címke elkészítése előtt a rendelés oldalán módosíthatók. Itt adod meg a tételkategóriát, az alapértelmezett doboz méretét, a minimális dobozsúlyt és az SMS értesítést.</p>
+	<figure><img src="img/08-settings-packeta.png" alt=""><figcaption>7. ábra – Packeta fül</figcaption></figure>
+	<p>A Packeta magyarországi feladással külföldre szállít, házhoz vagy átvevőpontra. Az elérhető országok és az utánvét szabályai a Csomagpiac fiókodból jönnek; a fül mutatja, mely országokba nem kérhető utánvét. Az <span class="ui">Átvevőpontos országok</span> listában szűkítheted, mely országok pontjait töltjük le. Egyes átvevőpontoknál (pl. InPost automata) kötelező a csomagméret – ezt az <span class="ui">Alapértelmezett csomagméret</span> adja, ha a rendelésnél nincs megadva. Csomagonként legfeljebb 15 kg.</p>
+
+	<h2 id="ch3-4">3.4 Követés és státuszok</h2>
+	<figure><img src="img/09-settings-tracking.png" alt=""><figcaption>8. ábra – Követés és státuszok fül</figcaption></figure>
+	<table>
+		<tr><th>Beállítás</th><th>Leírás</th></tr>
+		<tr><td>Követés a rendelés előzményeiben</td><td class="wrap">A címke elkészültekor a követési szöveg a rendelés előzményei közé kerül.</td></tr>
+		<tr><td>Vásárló értesítése</td><td class="wrap">A követési szöveget az OpenCart e-mailben is elküldi a vásárlónak.</td></tr>
+		<tr><td>Követési szöveg</td><td class="wrap">Szabadon szerkeszthető; a <code>{trackinglink}</code> helyére kerül a követési hivatkozás.</td></tr>
+		<tr><td>Automatikus szinkron</td><td class="wrap">Kikapcsolva, naponta egyszer, naponta kétszer vagy óránként. Az elmúlt 60 nap küldeményeit frissíti.</td></tr>
+		<tr><td>Kihagyott rendelésstátuszok</td><td class="wrap">Az ilyen státuszú rendeléseket (pl. Teljesítve, Visszavonva) nem szinkronizáljuk.</td></tr>
+		<tr><td>Rendelésstátusz leképezés</td><td class="wrap">Küldeménystátuszonként (pl. Kézbesítve, Visszaküldve) megadhatod, milyen rendelésstátuszra váltson a rendelés. A „Ne változzon” a rendelést érintetlenül hagyja.</td></tr>
+		<tr><td>Értesítés státuszváltáskor</td><td class="wrap">E-mail a vásárlónak, ha a rendelés státusza a küldemény miatt változik.</td></tr>
+	</table>
+	<p>A fül alján, az <span class="ui">Ütemezett feladatok</span> részben látod a szerver cron parancsot a saját telepítésed útvonalával (10. fejezet).</p>
+
+	<h2 id="ch3-5">3.5 Napló</h2>
+	<figure><img src="img/10-settings-log.png" alt=""><figcaption>9. ábra – Napló fül</figcaption></figure>
+	<p>A napló az API-hívásokat, a küldeményműveleteket és a hibákat tartalmazza; a 30 napnál régebbi bejegyzések automatikusan törlődnek. A <span class="ui">Részletes napló</span> kapcsolóval minden API kérés és válasz bekerül – hibakereséshez kapcsold be, utána ki. A naplót letöltheted és törölheted. Hibabejelentéskor küldd el a letöltött naplót az ügyfélszolgálatnak; az API token sosem kerül a naplóba.</p>
+</section>
+
+<!-- 4 -->
+<section class="chapter" id="ch4">
+	<h1><span class="num">4</span>Szállítási módok és árazás</h1>
+	<p>A Csomagpiac egyetlen OpenCart szállítási bővítmény, amely a pénztárban több szállítási módot kínál. A módokat a <span class="ui">Szállítási módok</span> fülön kapcsolod be és árazod. A lista típusonként csoportosít (házhoz szállítás, átvételi pont, nagycsomag); a fiókodban nem engedélyezett szállítóknál figyelmeztetés látható.</p>
+	<figure><img src="img/05-settings-methods.png" alt=""><figcaption>10. ábra – Szállítási módok fül</figcaption></figure>
+
+	<table>
+		<tr><th>Szállítási mód</th><th>Típus</th><th>Megjegyzés</th></tr>
+		<tr><td>DPD házhoz szállítás</td><td>Házhoz</td><td class="wrap">Belföld</td></tr>
+		<tr><td>DPD csomagpont</td><td>Átvételi pont</td><td class="wrap">DPD Pickup pontok és automaták</td></tr>
+		<tr><td>Foxpost csomagautomata / csomagpont</td><td>Átvételi pont</td><td class="wrap">Foxpost automaták és partner pontok</td></tr>
+		<tr><td>Packeta Z-BOX, Z-Pont</td><td>Átvételi pont</td><td class="wrap">Belföldi Packeta pontok</td></tr>
+		<tr><td>MPL házhoz szállítás</td><td>Házhoz</td><td class="wrap">Csomagonként 40 kg, több csomag is lehet</td></tr>
+		<tr><td>MPL PostaPont, csomagautomata, postán maradó</td><td>Átvételi pont</td><td class="wrap">Automata: egy csomag, 20 kg, 50 × 31 × 35 cm</td></tr>
+		<tr><td>Pannon XP házhoz szállítás</td><td>Nagycsomag</td><td class="wrap">Dobozonként legfeljebb 39 kg (8. fejezet)</td></tr>
+		<tr><td>Packeta házhoz / átvevőpont (külföld)</td><td>Házhoz / pont</td><td class="wrap">Csak külföldi címre, csomagonként 15 kg</td></tr>
+	</table>
+
+	<h2>Egy mód beállításai</h2>
+	<p>A mód nevére kattintva nyílnak meg a beállításai.</p>
+	<figure class="w60"><img src="img/05b-settings-method-detail.png" alt=""><figcaption>11. ábra – Egy szállítási mód részletei súlysávokkal</figcaption></figure>
+	<table>
+		<tr><th>Beállítás</th><th>Leírás</th></tr>
+		<tr><td>Bekapcsolva</td><td class="wrap">Megjelenjen-e a mód a pénztárban.</td></tr>
+		<tr><td>Név a pénztárban</td><td class="wrap">A vásárlónak megjelenő név. Üresen hagyva a mód alapneve (a bolt nyelvén). Csomagpontos módnál a kiválasztott pont neve és címe automatikusan hozzáadódik.</td></tr>
+		<tr><td>Földrajzi zóna</td><td class="wrap">Csak ebben a zónában kínáljuk fel (pl. csak Magyarország). „Minden zóna” esetén mindenhol.</td></tr>
+		<tr><td>Díj</td><td class="wrap">Alapdíj. Fix díjnál ez a szállítási díj; sávos árazásnál ez az alapérték, ha egyik sáv sem érvényes.</td></tr>
+		<tr><td>Árazás</td><td class="wrap">Fix díj, kosársúly szerint, kosárérték szerint, vagy súly és érték szerint – az olcsóbb / a drágább.</td></tr>
+		<tr><td>Súlysávok, kosárérték-sávok</td><td class="wrap">„Ettől → Díj” sorok. A sáv a megadott érték <b>fölött</b> érvényes; pontosan a határon az alacsonyabb sáv marad (pl. 2 kg-os határnál a 2,0 kg még az előző sáv).</td></tr>
+		<tr><td>Ingyenes szállítás ettől</td><td class="wrap">Ekkora kosárértéktől (az OpenCart részösszeg szerint) a szállítás ingyenes. Üresen nincs ingyenes szállítás.</td></tr>
+		<tr><td>Legnagyobb kosársúly</td><td class="wrap">E fölött a mód nem jelenik meg. Üresen nincs korlát.</td></tr>
+		<tr><td>Utánvét díja</td><td class="wrap">Utánvétes fizetésnél felszámított díj (5. fejezet). Üresen nincs díj.</td></tr>
+		<tr><td>Feladás csomagautomatában</td><td class="wrap">MPL módoknál: a csomagot automatában adod fel, nem a futár viszi el. Rendelésenként módosítható.</td></tr>
+	</table>
+	<div class="tip"><b>Példa:</b> súly szerinti árazás „0 → 1490”, „2 → 1990”, „10 → 2990” sávokkal: 1,5 kg = 1490 Ft, 2,0 kg = 1490 Ft, 2,2 kg = 1990 Ft, 45 kg = 2990 Ft. Ha az ingyenes határ 20 000 Ft, a 20 000 Ft-os kosár szállítása ingyenes.</div>
+	<p>A mód csak akkor jelenik meg a pénztárban, ha be van kapcsolva, a szállító engedélyezve van a fiókodban, a szállítási cím a beállított zónába esik, a kosár súlya belefér a korlátba, és a cím országa megfelel a módnak (a Packeta külföldi módjai csak külföldi címre, a belföldi módok csak magyarországi címre jelennek meg).</p>
+</section>
+
+<!-- 5 -->
+<section class="chapter" id="ch5">
+	<h1><span class="num">5</span>Utánvét díja és fizetési módok</h1>
+	<p>Az utánvét díja az OpenCartban külön <b>rendelés-összesítő</b> sorként jelenik meg („Csomagpiac utánvét díja”), a szállítási díj alatt. Az összesítőt a bővítmény telepítése automatikusan bekapcsolja; a <span class="ui">Bővítmények → Bővítmények → Rendelés összesítők</span> oldalon ellenőrizheted, és itt állíthatod a sorrendjét is.</p>
+	<figure class="w80"><img src="img/11-total-extensions.png" alt=""><figcaption>12. ábra – Rendelés összesítők: a Csomagpiac utánvét díja</figcaption></figure>
+	<p>A díj akkor kerül a rendelésre, ha:</p>
+	<ul>
+		<li>a vásárló Csomagpiac szállítási módot választott,</li>
+		<li>a fizetési mód szerepel az <span class="ui">Utánvétes fizetési módok</span> listában (3.1),</li>
+		<li>és a szállítási módnál meg van adva az <span class="ui">Utánvét díja</span>.</li>
+	</ul>
+	<p>A díjra ugyanaz az adóosztály és bruttó/nettó szabály vonatkozik, mint a szállítási díjra. A futár a rendelés végösszegét szedi be, amely az utánvét díját is tartalmazza.</p>
+	<div class="note"><b>Packeta:</b> egyes országokba vagy kézbesítési módokkal a Packeta nem vállal utánvétet. Ilyenkor a pénztár nem kínálja fel az utánvétes fizetési módokat, és ha a vásárló mégis utánvétet választana, a rendelés nem adható le – a vásárló üzenetet kap, hogy válasszon előre fizetett módot vagy másik szállítást.</div>
+</section>
+
+<!-- 6 -->
+<section class="chapter" id="ch6">
+	<h1><span class="num">6</span>A vásárló szemszögéből</h1>
+	<p>A pénztárban a vásárló a szállítási cím megadása után a <span class="ui">Szállítási mód</span> gombbal választ módot. A Csomagpiac módjai a díjjal együtt jelennek meg.</p>
+	<figure class="w50"><img src="img/12-checkout-methods.png" alt=""><figcaption>13. ábra – Szállítási módok a pénztárban</figcaption></figure>
+	<p>Csomagpontos mód választásakor a szállítási mód alatt megjelenik az átvételi pont doboz. Amíg nincs kiválasztott pont, a rendelés nem adható le.</p>
+	<figure class="w60"><img src="img/13-checkout-pointbox.png" alt=""><figcaption>14. ábra – Átvételi pont doboz pont kiválasztása előtt</figcaption></figure>
+	<p>Az <span class="ui">Átvételi pont kiválasztása a térképen</span> gomb megnyitja a csomagpontválasztót. A vásárló kereshet irányítószámra, településre vagy címre, használhatja a saját helyzetét, a listában és a térképen is választhat, és látja a pontok nyitvatartását. A térkép a szállítási cím irányítószámához közeli pontokkal nyílik.</p>
+	<figure><img src="img/14-checkout-picker.png" alt=""><figcaption>15. ábra – Térképes csomagpontválasztó</figcaption></figure>
+	<p>A kiválasztott pont neve és címe megjelenik a dobozban, és a <span class="ui">Módosítás</span> gombbal bármikor cserélhető. A pont neve a szállítási mód nevébe is bekerül, így a visszaigazoló e-mailben, a rendelés részleteiben és a vásárlói fiókban is látszik.</p>
+	<figure class="w60"><img src="img/15-checkout-selected.png" alt=""><figcaption>16. ábra – Kiválasztott átvételi pont</figcaption></figure>
+	<figure class="w50"><img src="img/15b-checkout-confirm.png" alt=""><figcaption>17. ábra – Rendelés összesítése szállítási díjjal és utánvét díjával</figcaption></figure>
+	<div class="note"><b>Ellenőrzés:</b> a pont kiválasztását a szerver is ellenőrzi a rendelés leadásakor: a pontnak léteznie kell, és a választott szállítási módhoz kell tartoznia. Ha a vásárló közben másik szállítási módra vált, a korábban választott pontot újra ki kell választania.</div>
+</section>
+
+<!-- 7 -->
+<section class="chapter" id="ch7">
+	<h1><span class="num">7</span>Rendelések kezelése</h1>
+	<p>Csomagpiac szállítású rendelésnél az admin rendelés oldalán (<span class="ui">Értékesítés → Rendelések → Megtekintés</span>) megjelenik a <b>Csomagpiac küldemény</b> panel. Innen adod fel a küldeményt, és itt követed a sorsát.</p>
+
+	<h2 id="ch7-1">7.1 Feladás előtt</h2>
+	<figure><img src="img/17-order-panel-before.png" alt=""><figcaption>18. ábra – Csomagpiac küldemény panel feladás előtt</figcaption></figure>
+	<p>Feladás előtt a következő adatokat ellenőrizheted és módosíthatod (a <span class="ui">Mentés</span> gomb csak eltárolja őket, nem ad fel):</p>
+	<table>
+		<tr><th>Mező</th><th>Leírás</th></tr>
+		<tr><td>Átvételi pont</td><td class="wrap">Csomagpontos módnál a vásárló által választott pont, térképen módosítható (7.2).</td></tr>
+		<tr><td>Felvételi cím</td><td class="wrap">Alapból a beállításokban megadott cím.</td></tr>
+		<tr><td>Utánvét (Ft)</td><td class="wrap">Üresen hagyva utánvétes fizetésnél a rendelés végösszege, egyébként nincs utánvét. Kézzel felülírható – például részben előre fizetett rendelésnél.</td></tr>
+		<tr><td>Biztosított érték (Ft)</td><td class="wrap">MPL és Pannon XP küldeményeknél, a szállító felső határáig.</td></tr>
+		<tr><td>Csomagok (kg)</td><td class="wrap">Több csomagos küldeménynél csomagonként a súly. Üresen a rendelés súlya egy csomagban.</td></tr>
+		<tr><td>Feladás csomagautomatában</td><td class="wrap">MPL módoknál.</td></tr>
+		<tr><td>Csomagméret (cm)</td><td class="wrap">Packeta átvevőpontoknál, ahol a pont megköveteli.</td></tr>
+	</table>
+	<p>A panel alján a <span class="ui">Csomagkorlátok</span> a választott szállító súly-, méret- és értékhatárait mutatja.</p>
+	<h3>Feladás</h3>
+	<ul>
+		<li><b>Címke készítése</b> – létrehozza a küldeményt a Csomagpiacban, és letölti a címkét. A rendelés előzményeibe bekerül a követési szöveg (ha be van kapcsolva).</li>
+		<li><b>Csak adatküldés</b> – a küldeményadatokat elküldi a szállítónak címke nélkül (ha a címkét máshol nyomtatod). A címke később is elkészíthető a <span class="ui">Címke készítése</span> gombbal.</li>
+	</ul>
+
+	<h2 id="ch7-2">7.2 Átvételi pont módosítása</h2>
+	<p>Ha a vásárló kéri, a feladás előtt az <span class="ui">Átvételi pont módosítása</span> gombbal ugyanazon a térképes választón másik pontot választhatsz. A rendelés szállítási módjának neve is frissül, és a rendelés előzményeibe bekerül a módosítás („Csomagpiac: az átvételi pont módosítva: …”). Feladás után a pont már nem módosítható – ilyenkor töröld a küldeményt, módosítsd a pontot, és add fel újra.</p>
+
+	<h2 id="ch7-3">7.3 Feladás után</h2>
+	<figure><img src="img/18-order-panel-after.png" alt=""><figcaption>19. ábra – A panel feladás után: csomagszám, követés, címke</figcaption></figure>
+	<ul>
+		<li><b>Csomagszám és követés</b> – a szállító csomagszáma és a nyilvános követési link.</li>
+		<li><b>Címke letöltése</b> – a címke PDF újra letölthető (a bolt tárolja).</li>
+		<li><b>Státusz frissítése</b> – a küldemény aktuális állapota a Csomagpiacból.</li>
+		<li><b>Követési események</b> – a szállító eseménylistája (felvéve, úton, kézbesítve…).</li>
+		<li><b>Küldemény törlése</b> – a küldeményt törli a Csomagpiacból, a címke érvénytelenné válik. Utána a rendelés újra feladható, akár módosított adatokkal.</li>
+	</ul>
+	<p>Sikertelen feladásnál a panel megmutatja a szállító hibaüzenetét (például érvénytelen telefonszám, túl nagy utánvét), és az adatok javítása után a feladás újrapróbálható.</p>
+</section>
+
+<!-- 8 -->
+<section class="chapter" id="ch8">
+	<h1><span class="num">8</span>Pannon XP nagycsomag küldemények</h1>
+	<p>A Pannon XP nagyméretű, nehéz csomagokat (bútor, háztartási gép stb.) szállít házhoz. A rendelés paneljén a csomagok helyett <b>dobozok</b> szerepelnek, mérettel és súllyal.</p>
+	<figure><img src="img/21-pxp-panel.png" alt=""><figcaption>20. ábra – Pannon XP rendelés panel dobozokkal</figcaption></figure>
+	<ul>
+		<li>A rendelés alapból egy dobozként megy a beállításokban megadott alapmérettel; a 39 kg-nál nehezebb rendelést a bővítmény több dobozra bontja.</li>
+		<li>A dobozok méretét és súlyát feladás előtt módosíthatod, a <span class="ui">Doboz hozzáadása</span> gombbal újat vehetsz fel. A doboz súlya nem lehet kisebb a beállított minimális dobozsúlynál.</li>
+		<li>A Pannon XP-hez felvételi cím kell: a rendelésnél választott, a beállításokban megadott alapértelmezett, vagy – ha a fiókban csak egy van – az az egy. Ha egyik sincs, a panel figyelmeztet.</li>
+	</ul>
+	<h3>Feladás két lépésben</h3>
+	<ol class="steps">
+		<li><b>Csak adatküldés</b> – a küldemény rögzül a Csomagpiacban („Rögzítve a Csomagpiacban – a címkéhez add át a Pannon XP-nek”).</li>
+		<li><b>Átadás a szállítónak és címke készítése</b> – a küldeményt átadjuk a Pannon XP-nek, és elkészül a címke. Ha a Pannon XP még nem fogadja be (pl. hiányos ügyfélszerződés), a küldemény rögzítve marad, és a gombbal később újrapróbálható.</li>
+	</ol>
+	<p>A <span class="ui">Címke készítése</span> gomb a két lépést egyszerre végzi el.</p>
+</section>
+
+<!-- 9 -->
+<section class="chapter" id="ch9">
+	<h1><span class="num">9</span>Küldemény lista és tömeges műveletek</h1>
+	<p>Az <span class="ui">Értékesítés → Csomagpiac küldemények</span> menüpont az összes Csomagpiac szállítású rendelést listázza a küldemény állapotával.</p>
+	<figure class="w30"><img src="img/16-admin-menu.png" alt=""><figcaption>21. ábra – A Csomagpiac küldemények menüpont</figcaption></figure>
+	<figure><img src="img/19-shipments-list.png" alt=""><figcaption>22. ábra – Csomagpiac küldemények lista</figcaption></figure>
+	<h3>Szűrés</h3>
+	<p>Szűrhetsz rendelés azonosítóra, vásárlóra, szállítási módra és küldeményállapotra (még nincs feladva, feladva, adat elküldve címke nélkül, sikertelen).</p>
+	<h3>Tömeges műveletek</h3>
+	<p>Jelöld ki a rendeléseket, majd válassz műveletet. A feldolgozás rendelésenként történik, folyamatjelzővel („Feldolgozás… 3 / 10”); a végén összesítést kapsz a sikeres és sikertelen rendelésekről, a hibák a sorokban látszanak.</p>
+	<table>
+		<tr><th>Művelet</th><th>Leírás</th></tr>
+		<tr><td>Címkék készítése</td><td class="wrap">A még fel nem adott rendelések feladása címkével.</td></tr>
+		<tr><td>Csak adatküldés</td><td class="wrap">Feladás címke nélkül.</td></tr>
+		<tr><td>Címkék nyomtatása</td><td class="wrap">A kijelölt rendelések címkéit egyetlen PDF-be fűzi: 4 címke egy A4-es lapon, vagy címkénként külön oldal (3.1, Tömeges nyomtatás).</td></tr>
+		<tr><td>Státuszok frissítése</td><td class="wrap">A kijelölt küldemények státuszának lekérése.</td></tr>
+	</table>
+	<p>Teszt módban a lista tetején figyelmeztetés jelzi, hogy a küldemények a demó rendszerben jönnek létre.</p>
+</section>
+
+<!-- 10 -->
+<section class="chapter" id="ch10">
+	<h1><span class="num">10</span>Küldeménystátuszok és ütemezett feladatok</h1>
+	<p>A bővítmény telepítéskor felvesz egy <code>csomagpiac</code> nevű feladatot az OpenCart ütemezett feladatai közé (<span class="ui">Bővítmények → Cron feladatok</span>). Ez a feladat:</p>
+	<ul>
+		<li>naponta frissíti a csomagpontokat,</li>
+		<li>a beállított gyakorisággal (óránként, naponta kétszer vagy naponta) frissíti az elmúlt 60 nap küldeményeinek státuszát,</li>
+		<li>a státuszleképezés szerint módosítja a rendelések státuszát, és ha be van kapcsolva, e-mailt küld a vásárlónak.</li>
+	</ul>
+	<h2>Szerver cron beállítása</h2>
+	<p>Az OpenCart ütemezett feladatai csak akkor futnak, ha a szerveren egy cron feladat rendszeresen elindítja őket. Állíts be <b>óránként</b> futó cron feladatot a tárhelyed vezérlőpultjában (cPanel, Plesk, DirectAdmin: „Cron jobs” / „Ütemezett feladatok”):</p>
+	<pre>0 * * * * php /var/www/webshop/cron.php</pre>
+	<p>A pontos útvonalat a beállítások <span class="ui">Követés és státuszok</span> fülén, az <span class="ui">Ütemezett feladatok</span> részben látod. Ha a tárhely nem enged PHP parancsot, a webes indítás is működik:</p>
+	<pre>0 * * * * wget -q -O /dev/null "https://webshop.hu/index.php?route=cron/cron"</pre>
+	<div class="tip"><b>Tipp:</b> a <span class="ui">Bővítmények → Cron feladatok</span> oldalon a <code>csomagpiac</code> feladat kézzel is futtatható, és itt látod az utolsó futás idejét is.</div>
+	<h2>Státuszleképezés példa</h2>
+	<table>
+		<tr><th>Küldemény státusza</th><th>Rendelés státusza</th></tr>
+		<tr><td>Feladva / úton</td><td class="wrap">Szállítás alatt</td></tr>
+		<tr><td>Kézbesítve</td><td class="wrap">Teljesítve</td></tr>
+		<tr><td>Visszaküldve a feladónak</td><td class="wrap">Visszavonva (vagy egy saját „Visszaküldve” státusz)</td></tr>
+	</table>
+	<p>A Teljesítve, Visszavonva és hasonló lezárt státuszokat érdemes a <span class="ui">Kihagyott rendelésstátuszok</span> közé felvenni, így ezeknél a rendeléseknél a szinkron nem kérdez le feleslegesen.</p>
+</section>
+
+<!-- 11 -->
+<section class="chapter" id="ch11">
+	<h1><span class="num">11</span>Címkék, biztonság és adatvédelem</h1>
+	<h2>Címkék tárolása</h2>
+	<p>Az elkészült címkéket a bolt a nem nyilvános OpenCart tárhelyen (<code>storage/csomagpiac/labels</code>, a <code>DIR_STORAGE</code> alatt) tárolja, nem a webes gyökérkönyvtárban. A címkék csak bejelentkezett, jogosult adminisztrátor számára tölthetők le.</p>
+	<h2>Jogosultságok</h2>
+	<p>A telepítés a bővítményt telepítő adminisztrátor felhasználócsoportjának ad hozzáférést. Más csoportnak a <span class="ui">Rendszer → Felhasználók → Felhasználócsoportok</span> oldalon adhatsz jogot a <code>extension/csomagpiac/shipping/csomagpiac</code> (beállítások) és az <code>extension/csomagpiac/sale/csomagpiac</code> (küldemények, rendelés panel) útvonalakhoz.</p>
+	<h2>API token</h2>
+	<ul>
+		<li>A token csak a szerveren tárolódik, a böngészőbe sosem kerül: a pénztári térkép a bolt saját végpontjáról tölti a pontokat.</li>
+		<li>A beállítások oldala a mentett tokent nem jeleníti meg, és a naplóba sem kerül.</li>
+		<li>Ha a token kiszivárgott, a Csomagpiac ügyfélfelületén vond vissza, és adj meg újat.</li>
+	</ul>
+	<h2>Személyes adatok</h2>
+	<p>A Csomagpiacnak a küldeményhez szükséges adatokat küldjük: címzett neve, szállítási címe, e-mail címe, telefonszáma, a rendelés azonosítója, az utánvét és a biztosított érték, valamint – ha nincs kikapcsolva – a vásárló rendelési megjegyzése. A Csomagpiacot és a szállítókat érdemes adatfeldolgozóként feltüntetni a webshop adatkezelési tájékoztatójában.</p>
+	<p>A csomagpontválasztó térképe a vásárló böngészőjéből tölti le a térképcsempéket a beállított csempeszolgáltatótól (alapból OpenStreetMap). A „Saját helyzetem” funkció a böngésző helymeghatározását csak a vásárló engedélyével használja, és a helyzetet nem küldi a szerverre.</p>
+</section>
+
+<!-- 12 -->
+<section class="chapter" id="ch12">
+	<h1><span class="num">12</span>Eltávolítás</h1>
+	<p>A bővítményt a <span class="ui">Bővítmények → Bővítmények → Szállítás</span> oldalon, a Csomagpiac sorában az <span class="ui">Eltávolítás</span> (piros) gombbal távolíthatod el. Ekkor:</p>
+	<ul>
+		<li>az OpenCart törli a szállítási bővítmény <b>összes beállítását</b> (API token, árak, módok) – ez az OpenCart szabványos működése;</li>
+		<li>a bővítmény eltávolítja a pénztári eseményeket, a cron feladatot, az admin menüpontot és az utánvét díja összesítőt;</li>
+		<li>a csomagpontok, a küldeményadatok, a napló és a címkék csak akkor törlődnek, ha az <span class="ui">Adatok törlése</span> beállítás be volt kapcsolva. Egyébként megmaradnak, és újratelepítéskor újra elérhetők.</li>
+	</ul>
+	<p>A fájlokat a <span class="ui">Bővítmények → Telepítő</span> oldalon, a csomag sorában az <span class="ui">Eltávolítás</span>, majd a <span class="ui">Törlés</span> gombbal távolíthatod el.</p>
+	<div class="warn"><b>Figyelem:</b> eltávolítás előtt érdemes feljegyezni a díjakat és beállításokat, mert újratelepítéskor ezeket újra meg kell adni.</div>
+</section>
+
+<!-- 13 -->
+<section class="chapter" id="ch13">
+	<h1><span class="num">13</span>Hibaelhárítás és gyakori kérdések</h1>
+
+	<h3>A pénztárban nem jelenik meg a Csomagpiac szállítási mód.</h3>
+	<ul>
+		<li>Ellenőrizd, hogy a bővítmény <span class="ui">Állapot</span> kapcsolója és a szállítási mód is be van-e kapcsolva.</li>
+		<li>A szállító engedélyezve van-e a Csomagpiac fiókodban (<span class="ui">Kapcsolat ellenőrzése</span>)?</li>
+		<li>A szállítási cím a mód földrajzi zónájába esik-e? A kosár súlya nem haladja-e meg a legnagyobb kosársúlyt?</li>
+		<li>A termékeknél be van-e kapcsolva a <span class="ui">Szállítás szükséges</span> beállítás? Az OpenCart csak akkor kér szállítási módot, ha a kosárban van szállítandó termék.</li>
+		<li>Külföldi címnél csak a Packeta külföldi módjai, magyar címnél csak a belföldi módok jelennek meg.</li>
+	</ul>
+
+	<h3>A csomagpontválasztó üres, vagy „Ehhez a szállítási módhoz még nincs elérhető átvételi pont”.</h3>
+	<p>A csomagpontok még nincsenek letöltve. Indítsd el a szinkront a <span class="ui">Csomagpontok és térkép</span> fülön, és ellenőrizd, hogy a cron fut-e.</p>
+
+	<h3>A térkép nem jelenik meg vagy szürke.</h3>
+	<p>A csempeszolgáltató nem érhető el, vagy a megadott csempe URL / kulcs hibás. Ürítsd ki a <span class="ui">Csempe URL</span> mezőt (alapértelmezett OpenStreetMap), és ellenőrizd a böngésző konzolját. Egyedi sablonnál ellenőrizd, hogy a sablon nem tiltja-e a külső képeket (Content-Security-Policy).</p>
+
+	<h3>„Kapcsolódási hiba” vagy „Unauthorized” a kapcsolat ellenőrzésekor.</h3>
+	<p>Ellenőrizd a tokent és a <span class="ui">Teszt mód</span> beállítást: a demó rendszer tokenje csak teszt módban, az éles token csak teszt mód nélkül működik. A szervernek el kell érnie a Csomagpiac API-t HTTPS-en (kimenő tűzfal, <code>curl</code> kiterjesztés).</p>
+
+	<h3>A feladás hibát ad (pl. telefonszám, irányítószám, utánvét).</h3>
+	<p>A panel a szállító hibaüzenetét mutatja. Javítsd a rendelés adatait (az OpenCart rendelésszerkesztőjében) vagy a panel mezőit, és add fel újra. Az utánvét és a biztosított érték felső határait a <span class="ui">Csomagkorlátok</span> mutatja. A részletekhez nézd meg a naplót.</p>
+
+	<h3>A rendelés státusza nem követi a küldeményt.</h3>
+	<p>Ellenőrizd, hogy a szerver cron fut-e (a <span class="ui">Bővítmények → Cron feladatok</span> oldalon az utolsó futás ideje), hogy az <span class="ui">Automatikus szinkron</span> be van-e kapcsolva, és hogy a rendelés státusza nincs-e a kihagyottak között. A szinkron csak az elmúlt 60 nap küldeményeit frissíti.</p>
+
+	<h3>A beállítások mentése után nem változik semmi a pénztárban.</h3>
+	<p>Ürítsd a sablon gyorsítótárat (admin, jobb felső fogaskerék ikon), és ha a boltban van gyorsítótárazó bővítmény vagy CDN, azt is.</p>
+
+	<h3>Lehet a bővítményt tesztelni éles fiók nélkül?</h3>
+	<p>Igen: kapcsold be a <span class="ui">Teszt mód</span> kapcsolót, és használd a Csomagpiac demó rendszerének tokenjét. A küldemények ekkor a demó rendszerben jönnek létre, a címkék nem érvényesek. A demó rendszerben egyes szállítói szolgáltatások (pl. Pannon XP átadás, Packeta) a demó fiók beállításaitól függően korlátozottan működnek.</p>
+
+	<h3>Hova forduljak hiba esetén?</h3>
+	<p>A Csomagpiac ügyfélszolgálatához. Kapcsold be a <span class="ui">Részletes napló</span> beállítást, ismételd meg a hibás műveletet, majd töltsd le a naplót a <span class="ui">Napló</span> fülön, és csatold a bejelentéshez az OpenCart és a bővítmény verziójával együtt.</p>
+</section>
+
+</body>
+</html>
