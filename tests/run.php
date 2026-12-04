@@ -9,6 +9,8 @@ $src = dirname(__DIR__) . '/src/system/library/';
 require $src . 'shipping/cost_calculator.php';
 require $src . 'checkout/checkout_state.php';
 require $src . 'api/api_exception.php';
+require $src . 'csomagpiac.php';
+require $src . 'api/client.php';
 
 if (!function_exists('str_ends_with')) {
 	fwrite(STDERR, "PHP 8.0+ required\n");
@@ -23,6 +25,8 @@ eval('namespace TestHelpers; class Csp { ' . $m[0] . ' }');
 use Opencart\System\Library\Extension\Csomagpiac\Shipping\CostCalculator as Calc;
 use Opencart\System\Library\Extension\Csomagpiac\Checkout\CheckoutState;
 use Opencart\System\Library\Extension\Csomagpiac\Api\ApiException;
+use Opencart\System\Library\Extension\Csomagpiac\Api\Client;
+use Opencart\System\Library\Extension\Csomagpiac\Csomagpiac;
 use TestHelpers\Csp;
 
 $failed = 0;
@@ -81,6 +85,15 @@ $x = "A Packeta feladási adataid még nincsenek beállítva.";
 check('api error not duplicated', "Packeta: $x", (new ApiException("Packeta: $x", 422, ['packeta' => [$x]]))->fullMessage());
 check('api error field messages kept', 'Hibás adatok (phone: Érvénytelen; zip: Hiányzik)', (new ApiException('Hibás adatok', 422, ['phone' => ['Érvénytelen'], 'zip' => 'Hiányzik']))->fullMessage());
 check('api error without field errors', 'Hiba', (new ApiException('Hiba', 500))->fullMessage());
+
+// Forrásazonosító: OpenCart (9); ha a Csomagpiac még nem ismeri, a közös webshop forrással (3) próbáljuk újra
+check('source id is opencart', 9, Csomagpiac::SOURCE_ID);
+$unknown = new ApiException('The given data was invalid.', 422, ['sourceId' => ['Forrás azonosító nem létezik']]);
+check('rejected source is retried', true, Client::isRejectedSource($unknown, ['sourceId' => 9]));
+check('rejected source (large shipment field)', true, Client::isRejectedSource(new ApiException('x', 422, ['source_id' => ['x']]), ['sourceId' => 9]));
+check('legacy source is not retried again', false, Client::isRejectedSource($unknown, ['sourceId' => 3]));
+check('other field errors are not retried', false, Client::isRejectedSource(new ApiException('x', 422, ['recipientZip' => ['x']]), ['sourceId' => 9]));
+check('server errors are not retried', false, Client::isRejectedSource(new ApiException('x', 500, ['sourceId' => ['x']]), ['sourceId' => 9]));
 
 echo $failed ? "\n$failed of $count checks failed\n" : "$count checks passed\n";
 exit($failed ? 1 : 0);

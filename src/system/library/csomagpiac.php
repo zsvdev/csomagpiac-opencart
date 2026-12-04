@@ -10,14 +10,19 @@
 namespace Opencart\System\Library\Extension\Csomagpiac;
 
 class Csomagpiac {
-	public const VERSION = '1.0.1';
+	public const VERSION = '1.0.2';
 
 	public const CODE = 'csomagpiac';
 
 	/**
-	 * A Csomagpiac forrásazonosítója az OpenCart bővítményhez (parcel_sources).
+	 * A Csomagpiac forrásazonosítója az OpenCart bővítményhez (parcel_sources): a portálon „OpenCart · <bolt>”.
 	 */
-	public const SOURCE_ID = 3;
+	public const SOURCE_ID = 9;
+
+	/**
+	 * A webshop-bővítmények közös forrása (WooCommerce), ha a Csomagpiac még nem ismeri az OpenCart forrást.
+	 */
+	public const LEGACY_SOURCE_ID = 3;
 
 	private static array $instances = [];
 

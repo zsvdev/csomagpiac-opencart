@@ -44,7 +44,36 @@ class Client {
 	}
 
 	public function post(string $path, array $body = [], int $timeout = 60): array {
-		return $this->json('POST', $path, [], $body, $timeout);
+		try {
+			return $this->json('POST', $path, [], $body, $timeout);
+		} catch (ApiException $e) {
+			if (!self::isRejectedSource($e, $body)) {
+				throw $e;
+			}
+
+			// A régebbi Csomagpiac rendszer még nem ismeri az OpenCart forrást: a közös webshop forrással küldjük.
+			$this->csp->logger()->warning(sprintf('API POST %s: source %d is not known yet, retrying with %d', $path, Csomagpiac::SOURCE_ID, Csomagpiac::LEGACY_SOURCE_ID));
+			$body['sourceId'] = Csomagpiac::LEGACY_SOURCE_ID;
+
+			return $this->json('POST', $path, [], $body, $timeout);
+		}
+	}
+
+	/**
+	 * A Csomagpiac a küldött forrásazonosítót (sourceId) utasította el (validációs hiba erre a mezőre).
+	 */
+	public static function isRejectedSource(ApiException $e, array $body): bool {
+		if (($body['sourceId'] ?? null) !== Csomagpiac::SOURCE_ID || $e->status() !== 422) {
+			return false;
+		}
+
+		foreach (array_keys($e->errors()) as $field) {
+			if (in_array(strtolower((string)$field), ['sourceid', 'source_id'], true)) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	public function delete(string $path, int $timeout = 30): array {
