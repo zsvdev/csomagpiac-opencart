@@ -4,6 +4,7 @@
 
 - Frissítésjelzés: a bővítmény 12 óránként megnézi a GitHubon (zsvdev/csomagpiac-opencart) a legutóbbi kiadást. Ha újabb verzió van, a beállítások és a „Csomagpiac küldemények” oldal tetején sáv jelenik meg letöltési linkkel, az admin értesítései (csengő ikon) közé pedig verziónként egy bejegyzés kerül a változások listájával. Kikapcsolható: Általános fül → Frissítések keresése; ugyanitt az „Ellenőrzés most” gomb.
 - Az útmutató frissítési leírása javítva: az OpenCart 4 telepítője a már telepített bővítményt nem írja felül, ezért frissítéskor a csomag tartalmát az `extension/csomagpiac/` mappába kell másolni.
+
 ## 1.0.2 – 2026-12-04
 
 - A csomagok saját OpenCart forrással (sourceId 9) mennek a Csomagpiacba, így a portálon „OpenCart · <bolt>” jelenik meg „WooCommerce · <bolt>” helyett. Ha a Csomagpiac rendszer még nem ismeri ezt a forrást, a bővítmény automatikusan a korábbi közös webshop forrással küldi a csomagot.
