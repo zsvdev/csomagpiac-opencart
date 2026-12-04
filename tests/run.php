@@ -8,6 +8,7 @@ $src = dirname(__DIR__) . '/src/system/library/';
 
 require $src . 'shipping/cost_calculator.php';
 require $src . 'checkout/checkout_state.php';
+require $src . 'api/api_exception.php';
 
 if (!function_exists('str_ends_with')) {
 	fwrite(STDERR, "PHP 8.0+ required\n");
@@ -21,6 +22,7 @@ eval('namespace TestHelpers; class Csp { ' . $m[0] . ' }');
 
 use Opencart\System\Library\Extension\Csomagpiac\Shipping\CostCalculator as Calc;
 use Opencart\System\Library\Extension\Csomagpiac\Checkout\CheckoutState;
+use Opencart\System\Library\Extension\Csomagpiac\Api\ApiException;
 use TestHelpers\Csp;
 
 $failed = 0;
@@ -73,6 +75,12 @@ check('unescape keeps numbers', 5, Csp::unescape(5));
 // Csomagpont leírás (a rendelés szállítási módjának nevében)
 check('describe point', 'Foxpost Allee (1117 Budapest, Október 23. utca 8.)', CheckoutState::describe(['name' => 'Foxpost Allee', 'zip' => '1117', 'city' => 'Budapest', 'address' => 'Október 23. utca 8.']));
 check('describe point without address', 'Z-BOX', CheckoutState::describe(['name' => 'Z-BOX']));
+
+// API hibaüzenet: a fő üzenetben már szereplő mezőhiba nem ismétlődik
+$x = "A Packeta feladási adataid még nincsenek beállítva.";
+check('api error not duplicated', "Packeta: $x", (new ApiException("Packeta: $x", 422, ['packeta' => [$x]]))->fullMessage());
+check('api error field messages kept', 'Hibás adatok (phone: Érvénytelen; zip: Hiányzik)', (new ApiException('Hibás adatok', 422, ['phone' => ['Érvénytelen'], 'zip' => 'Hiányzik']))->fullMessage());
+check('api error without field errors', 'Hiba', (new ApiException('Hiba', 500))->fullMessage());
 
 echo $failed ? "\n$failed of $count checks failed\n" : "$count checks passed\n";
 exit($failed ? 1 : 0);

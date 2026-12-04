@@ -37,7 +37,8 @@ class ApiException extends \RuntimeException {
 
 		foreach ($this->errors as $field => $field_messages) {
 			foreach ((array)$field_messages as $message) {
-				if (is_scalar($message)) {
+				// A fő üzenetben már szereplő mezőhibát nem ismételjük (pl. „Packeta: X (packeta: X)”).
+				if (is_scalar($message) && trim((string)$message) !== '' && mb_stripos($this->getMessage(), trim((string)$message)) === false) {
 					$messages[] = is_string($field) ? sprintf('%s: %s', $field, $message) : (string)$message;
 				}
 			}
