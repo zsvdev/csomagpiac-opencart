@@ -10,7 +10,7 @@
 namespace Opencart\System\Library\Extension\Csomagpiac;
 
 class Csomagpiac {
-	public const VERSION = '1.0.0';
+	public const VERSION = '1.0.1';
 
 	public const CODE = 'csomagpiac';
 

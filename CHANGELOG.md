@@ -1,5 +1,10 @@
 # Változások
 
+## 1.0.1 – 2026-12-04
+
+- Javítás: az API hibaüzenet nem ismétli meg a fő üzenetben már szereplő mezőhibát (pl. „Packeta: X (packeta: X)”).
+- A bővítmény szerzője: Csomagpiac.
+
 ## 1.0.0 – 2026-12-03
 
 Első kiadás OpenCart 4-hez, a Csomagpiac for WooCommerce 2.x funkcióival.
