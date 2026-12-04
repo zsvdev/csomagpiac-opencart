@@ -197,3 +197,15 @@ $_['error_packeta_size']       = 'Enter all three dimensions or leave them all e
 $_['error_tile_url']           = 'The tile URL must start with https://.';
 $_['error_account']            = 'Could not connect to Csomagpiac: %s';
 $_['error_points_sync']        = 'The pickup point sync failed: %s The existing points are kept.';
+
+// Frissítések
+$_['legend_updates']       = 'Updates';
+$_['entry_update_check']   = 'Check for updates';
+$_['help_update_check']    = 'Look for a new version on GitHub every 12 hours and show it here, on the shipments list and among the admin notifications';
+$_['button_update_check']  = 'Check now';
+$_['text_all_releases']    = 'All releases';
+$_['text_update_never']    = 'Not checked yet.';
+$_['text_update_current']  = 'Up to date: %s is the latest version.';
+$_['text_update_available'] = 'A new version is available: %s.';
+$_['text_update_failed']   = 'The update check failed: %s';
+$_['text_update_checked']  = 'Last checked: %s';

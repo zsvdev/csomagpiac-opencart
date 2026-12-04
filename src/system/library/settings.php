@@ -61,6 +61,7 @@ class Settings {
 			'packeta_size_width'    => '',
 			'packeta_size_height'   => '',
 			'packeta_point_countries' => [],
+			'update_check'          => 1,
 			'debug_log'             => 0,
 			'delete_data'           => 0,
 		];

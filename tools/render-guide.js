@@ -1,4 +1,4 @@
-// A telepítési útmutató PDF-je: docs/guide.html → docs/Csomagpiac-for-OpenCart-1.0-telepitesi-utmutato.pdf
+// A telepítési útmutató PDF-je: docs/guide.html → docs/Csomagpiac-for-OpenCart-1.1-telepitesi-utmutato.pdf
 // Használat: node tools/render-guide.js
 // Két menet: az első PDF-ből (pdftotext) kiolvassuk a fejezetek oldalszámát, és beírjuk a tartalomjegyzékbe.
 // Kell hozzá: playwright-core (npm i playwright-core vagy PLAYWRIGHT_CORE=útvonal), Chrome (CHROME=útvonal) és pdftotext.
@@ -8,9 +8,9 @@ const { execFileSync } = require('child_process');
 const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 const DOCS = path.resolve(__dirname, '../docs').split(path.sep).join('/');
-const OUT = DOCS + '/Csomagpiac-for-OpenCart-1.0-telepitesi-utmutato.pdf';
+const OUT = DOCS + '/Csomagpiac-for-OpenCart-1.1-telepitesi-utmutato.pdf';
 const footer = `<div style="width:100%;font-family:Segoe UI,Arial,sans-serif;font-size:7.5pt;color:#5f6b7a;padding:0 17mm;display:flex;justify-content:space-between">
-	<span>Csomagpiac for OpenCart 1.0 – Telepítési és felhasználói útmutató</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
+	<span>Csomagpiac for OpenCart 1.1 – Telepítési és felhasználói útmutató</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`;
 
 const norm = (s) => s.replace(/\s+/g, '');
 

@@ -1,6 +1,6 @@
 {
     "name": "Csomagpiac",
-    "version": "1.0.2",
+    "version": "1.1.0",
     "author": "Csomagpiac",
     "link": "https://www.csomagpiac.hu",
     "description": "Csomagpiac szállítási integráció: DPD, MPL, Foxpost, Packeta és Pannon XP szállítási módok, térképes csomagpontválasztó, címkék, tömeges nyomtatás, küldeménykövetés és státusz szinkron."

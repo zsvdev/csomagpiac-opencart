@@ -64,6 +64,9 @@ class Csomagpiac extends \Opencart\System\Engine\Controller {
 			$csp->schema()->install();
 		}
 
+		$csp->updates()->maybeCheck();
+		$data['update'] = $csp->updates()->banner();
+
 		$filter = [
 			'status'   => (string)Csp::unescape($this->request->get['filter_status'] ?? ''),
 			'method'   => (string)Csp::unescape($this->request->get['filter_method'] ?? ''),
@@ -740,6 +743,17 @@ class Csomagpiac extends \Opencart\System\Engine\Controller {
 		}
 
 		$this->load->language(self::ROUTE, 'csomagpiac_menu');
+
+		// Új verzió keresése (legfeljebb 12 óránként); a hiba nem akaszthatja meg az admin oldalt.
+		try {
+			$csp = $this->csp();
+
+			if ($csp->schema()->isInstalled()) {
+				$csp->updates()->maybeCheck();
+			}
+		} catch (\Throwable $e) {
+			// csendben kihagyjuk
+		}
 
 		foreach ($data['menus'] as &$menu) {
 			if (($menu['id'] ?? '') === 'menu-sale') {

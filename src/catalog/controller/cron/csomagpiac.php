@@ -2,7 +2,8 @@
 /**
  * Csomagpiac ütemezett feladatok (OpenCart cron, óránként):
  * - küldemény-státuszok szinkronja a beállított időközzel,
- * - csomagpontok napi frissítése.
+ * - csomagpontok napi frissítése,
+ * - új bővítményverzió keresése (12 óránként, ha be van kapcsolva).
  *
  * A cron.php-t a szerver cronjából kell futtatni (pl. óránként), vagy az admin Bővítmények > Cron oldalán kézzel.
  *
@@ -24,6 +25,7 @@ class Csomagpiac extends \Opencart\System\Engine\Controller {
 
 		$this->statusSync($csp);
 		$this->pointsSync($csp);
+		$csp->updates()->maybeCheck();
 	}
 
 	private function statusSync(Csp $csp): void {

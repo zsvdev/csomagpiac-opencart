@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="utf-8">
-<title>Csomagpiac for OpenCart 1.0 – Telepítési és felhasználói útmutató</title>
+<title>Csomagpiac for OpenCart 1.1 – Telepítési és felhasználói útmutató</title>
 <style>
 	@page { size: A4; margin: 18mm 17mm 20mm 17mm; }
 	:root { --brand: #e8590c; --ink: #1f2933; --muted: #5f6b7a; --line: #d9dee5; --soft: #f5f7fa; }
@@ -74,12 +74,12 @@
 <section class="cover">
 	<div class="band">
 		<div class="kicker">Csomagpiac szállítási integráció</div>
-		<p class="title">Csomagpiac for OpenCart 1.0</p>
+		<p class="title">Csomagpiac for OpenCart 1.1</p>
 		<p class="subtitle">Telepítési és felhasználói útmutató</p>
 	</div>
 	<div class="meta">
 		<table>
-			<tr><td>Bővítmény verzió</td><td>1.0.2</td></tr>
+			<tr><td>Bővítmény verzió</td><td>1.1.0</td></tr>
 			<tr><td>Támogatott OpenCart</td><td>4.0.2.0 vagy újabb (tesztelve: 4.1.0.4)</td></tr>
 			<tr><td>PHP</td><td>8.0 vagy újabb (tesztelve: 8.3)</td></tr>
 			<tr><td>Kiadás dátuma</td><td>2026. december 4.</td></tr>
@@ -134,6 +134,7 @@
 		<li><b>Csomagpiac küldemények lista</b> az Értékesítés menüben: szűrés, tömeges címkekészítés és adatküldés, összevont címkenyomtatás (A6 vagy 4 címke egy A4-es lapon), státuszfrissítés.</li>
 		<li><b>Automatikus szinkron</b> OpenCart cronnal: csomagpontok naponta, küldeménystátuszok óránként vagy naponta, rendelésstátusz-leképezés, követési link a rendelés előzményeiben és e-mailben.</li>
 		<li><b>Napló</b> az adminban (letölthető), <b>teszt mód</b> a Csomagpiac demó rendszeréhez, magyar és angol felület.</li>
+		<li><b>Frissítésjelzés:</b> ha új verzió jelenik meg, a bővítmény a beállításoknál, a küldeménylistán és az admin értesítései (csengő ikon) között jelzi, letöltési linkkel.</li>
 	</ul>
 
 	<h2>Követelmények</h2>
@@ -176,8 +177,13 @@
 	</ol>
 
 	<h2>Frissítés</h2>
-	<p>Új verzió telepítésekor töltsd fel az új <code>csomagpiac.ocmod.zip</code> csomagot a <span class="ui">Bővítmények → Telepítő</span> oldalon, és telepítsd újra. A beállítások, a csomagpontok és a küldeményadatok megmaradnak, mert ezek az adatbázisban vannak. Frissítés után érdemes az admin jobb felső sarkában a fogaskerék ikonnal a sablon gyorsítótárat (<span class="ui">Theme</span> és <span class="ui">SASS</span>) üríteni.</p>
-	<div class="warn"><b>Figyelem:</b> ha a <span class="ui">Bővítmények → Szállítás</span> oldalon a Csomagpiacot <b>eltávolítod</b> (piros gomb), az OpenCart a szállítási bővítmény beállításait is törli – API tokennel, árakkal együtt. Frissítéshez ezért ne használd az eltávolítást, csak a Telepítőben töltsd fel az új csomagot. Részletek: 12. fejezet.</div>
+	<p>Új verziónál a bővítmény a beállítások és a <span class="ui">Csomagpiac küldemények</span> oldal tetején, valamint az admin értesítései (csengő ikon) között jelez, letöltési linkkel (beállítás: 3.1 fejezet). Az OpenCart 4 telepítője a már telepített bővítményt nem írja felül („Extension already installed!”), ezért a frissítés a fájlok átmásolásával történik:</p>
+	<ol>
+		<li>Töltsd le az új <code>csomagpiac.ocmod.zip</code> csomagot, és csomagold ki.</li>
+		<li>FTP-vel vagy a tárhely fájlkezelőjével másold a kicsomagolt tartalmat a bolt <code>extension/csomagpiac/</code> mappájába, a meglévő fájlokat felülírva.</li>
+		<li>Ürítsd a sablon gyorsítótárat (admin, jobb felső fogaskerék: <span class="ui">Theme</span> és <span class="ui">SASS</span>). A beállítások és az adatok megmaradnak.</li>
+	</ol>
+	<div class="warn"><b>Figyelem:</b> frissítéshez ne távolítsd el a Csomagpiacot a <span class="ui">Bővítmények → Szállítás</span> oldalon (piros gomb): az OpenCart ilyenkor a beállításait – API tokennel, árakkal együtt – is törli (12. fejezet).</div>
 </section>
 
 <!-- 3 -->
@@ -203,7 +209,7 @@
 		<tr><td>Bolt azonosító</td><td class="wrap">Tetszőleges rövid név. Akkor kell, ha több webshop használja ugyanazt a Csomagpiac fiókot, így a rendelésszámaik nem keverednek.</td></tr>
 		<tr><td>Vásárlói megjegyzés</td><td class="wrap">Bekapcsolva a vásárló rendelési megjegyzését nem küldjük el a futárnak.</td></tr>
 	</table>
-	<figure><img src="img/04-settings-general-2.png" alt=""><figcaption>4. ábra – Általános fül: árak, címkék, biztosítás, eltávolítás</figcaption></figure>
+	<figure><img src="img/04-settings-general-2.png" alt=""><figcaption>4. ábra – Általános fül: árak, címkék, biztosítás, frissítések, eltávolítás</figcaption></figure>
 	<h3>Árak és adók</h3>
 	<table>
 		<tr><th>Beállítás</th><th>Leírás</th></tr>
@@ -212,12 +218,13 @@
 		<tr><td>Utánvétes fizetési módok</td><td class="wrap">Ezeknél a fizetési módoknál (pl. <i>Utánvét</i>) számítjuk fel az utánvét díját, és a futár beszedi a rendelés végösszegét.</td></tr>
 		<tr><td>Sorrend</td><td class="wrap">A szállítási modul helye a pénztár listájában más szállítási bővítményekhez képest.</td></tr>
 	</table>
-	<h3>Címkék, biztosítás, eltávolítás</h3>
+	<h3>Címkék, biztosítás, frissítések, eltávolítás</h3>
 	<table>
 		<tr><th>Beállítás</th><th>Leírás</th></tr>
 		<tr><td>Címkeformátum</td><td class="wrap"><b>A6</b> címkenyomtatóhoz vagy <b>A4</b>-es oldal.</td></tr>
 		<tr><td>Tömeges nyomtatás</td><td class="wrap">Összevont nyomtatásnál 4 A6-os címke egy A4-es lapon, vagy címkénként külön oldal.</td></tr>
 		<tr><td>MPL / Pannon XP biztosítás</td><td class="wrap">Bekapcsolva a rendelés értéke biztosított értékként megy. Rendelésenként módosítható.</td></tr>
+		<tr><td>Frissítések keresése</td><td class="wrap">Bekapcsolva (alapértelmezés) a bővítmény 12 óránként megnézi a GitHubon, van-e új verzió, és ha van, jelzi (lásd: 2. fejezet, Frissítés). A kérés csak a nyilvános kiadáslistát olvassa, a boltból semmilyen adat nem megy ki. Alatta látszik a telepített verzió, az ellenőrzés eredménye és ideje; az <span class="ui">Ellenőrzés most</span> gomb azonnal rákérdez.</td></tr>
 		<tr><td>Adatok törlése</td><td class="wrap">Bekapcsolva a bővítmény eltávolításakor a csomagpontok, küldeményadatok, a napló és a címkék is törlődnek.</td></tr>
 	</table>
 

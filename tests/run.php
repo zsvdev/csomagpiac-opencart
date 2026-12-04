@@ -11,6 +11,8 @@ require $src . 'checkout/checkout_state.php';
 require $src . 'api/api_exception.php';
 require $src . 'csomagpiac.php';
 require $src . 'api/client.php';
+require $src . 'i18n.php';
+require $src . 'update_checker.php';
 
 if (!function_exists('str_ends_with')) {
 	fwrite(STDERR, "PHP 8.0+ required\n");
@@ -27,6 +29,8 @@ use Opencart\System\Library\Extension\Csomagpiac\Checkout\CheckoutState;
 use Opencart\System\Library\Extension\Csomagpiac\Api\ApiException;
 use Opencart\System\Library\Extension\Csomagpiac\Api\Client;
 use Opencart\System\Library\Extension\Csomagpiac\Csomagpiac;
+use Opencart\System\Library\Extension\Csomagpiac\I18n;
+use Opencart\System\Library\Extension\Csomagpiac\UpdateChecker as Updates;
 use TestHelpers\Csp;
 
 $failed = 0;
@@ -95,5 +99,47 @@ check('legacy source is not retried again', false, Client::isRejectedSource($unk
 check('other field errors are not retried', false, Client::isRejectedSource(new ApiException('x', 422, ['recipientZip' => ['x']]), ['sourceId' => 9]));
 check('server errors are not retried', false, Client::isRejectedSource(new ApiException('x', 500, ['sourceId' => ['x']]), ['sourceId' => 9]));
 
+// Frissítés-ellenőrzés: GitHub „latest release” feldolgozása, verzió-összevetés, időzítés, értesítés szövege
+$release = [
+	'tag_name' => 'v1.2.0', 'draft' => false, 'prerelease' => false, 'published_at' => '2026-12-10T10:00:00Z',
+	'html_url' => 'https://github.com/zsvdev/csomagpiac-opencart/releases/tag/v1.2.0',
+	'body' => "## Újdonságok\n- **Frissítésjelzés** az adminban\n- Javítás",
+	'assets' => [
+		['name' => 'Csomagpiac-for-OpenCart-1.2-telepitesi-utmutato.pdf', 'browser_download_url' => 'https://github.com/zsvdev/csomagpiac-opencart/releases/download/v1.2.0/guide.pdf'],
+		['name' => 'csomagpiac.ocmod.zip', 'browser_download_url' => 'https://github.com/zsvdev/csomagpiac-opencart/releases/download/v1.2.0/csomagpiac.ocmod.zip'],
+	],
+];
+$parsed = Updates::parseRelease($release);
+check('release version', '1.2.0', $parsed['version'] ?? null);
+check('release package link', 'https://github.com/zsvdev/csomagpiac-opencart/releases/download/v1.2.0/csomagpiac.ocmod.zip', $parsed['download_url'] ?? null);
+check('release page link', 'https://github.com/zsvdev/csomagpiac-opencart/releases/tag/v1.2.0', $parsed['url'] ?? null);
+check('release without package links to the release page', $release['html_url'], Updates::parseRelease(['assets' => []] + $release)['download_url'] ?? null);
+check('foreign links are not used', 'https://github.com/zsvdev/csomagpiac-opencart/releases/tag/v1.2.0', Updates::parseRelease(['html_url' => 'https://evil.example/x', 'assets' => [['name' => 'csomagpiac.ocmod.zip', 'browser_download_url' => 'https://evil.example/x.zip']]] + $release)['download_url'] ?? null);
+check('tag without v', '1.3.0', Updates::parseRelease(['tag_name' => '1.3.0'] + $release)['version'] ?? null);
+check('prerelease ignored', null, Updates::parseRelease(['prerelease' => true] + $release));
+check('draft ignored', null, Updates::parseRelease(['draft' => true] + $release));
+check('non-version tag ignored', null, Updates::parseRelease(['tag_name' => 'latest'] + $release));
+check('newer version', true, Updates::isNewer('1.1.0', '1.0.2'));
+check('same version', false, Updates::isNewer('1.1.0', '1.1.0'));
+check('older version', false, Updates::isNewer('1.0.2', '1.1.0'));
+check('numeric compare (1.0.10 > 1.0.9)', true, Updates::isNewer('1.0.10', '1.0.9'));
+check('invalid latest version', false, Updates::isNewer('1.1', '1.0.0'));
+check('installed version is semantic', true, (bool)preg_match('/^\d+\.\d+\.\d+$/', Csomagpiac::VERSION));
+$now = 1_800_000_000;
+check('first check is due', true, Updates::due(null, $now));
+check('successful check: not due within 12 h', false, Updates::due(['checked_at' => $now - 3600, 'ok' => true], $now));
+check('successful check: due after 12 h', true, Updates::due(['checked_at' => $now - 43200, 'ok' => true], $now));
+check('failed check: retried after 3 h', true, Updates::due(['checked_at' => $now - 10800, 'ok' => false], $now));
+check('failed check: not retried within 3 h', false, Updates::due(['checked_at' => $now - 3600, 'ok' => false], $now));
+check('release notes as html', '<p><strong>Újdonságok</strong></p><ul><li><strong>Frissítésjelzés</strong> az adminban</li><li>Javítás</li></ul>', Updates::notesHtml($release['body']));
+check('release notes are escaped', '<p>&lt;script&gt;x&lt;/script&gt;</p>', Updates::notesHtml('<script>x</script>'));
+check('release notes inline code', '<p>Töltsd le: <code>csomagpiac.ocmod.zip</code> &lt;bolt&gt;</p>', Updates::notesHtml('Töltsd le: `csomagpiac.ocmod.zip` <bolt>'));
+I18n::setLanguage('hu');
+$text = Updates::notificationText($parsed, '1.1.0');
+check('notification names both versions', true, str_contains($text, 'Csomagpiac for OpenCart 1.2.0 (telepítve: 1.1.0)'));
+check('notification links the package', true, str_contains($text, 'href="https://github.com/zsvdev/csomagpiac-opencart/releases/download/v1.2.0/csomagpiac.ocmod.zip"'));
+check('notification explains the update', true, str_contains($text, 'extension/csomagpiac mappájába'));
+check('notification title fits the column', true, mb_strlen(Updates::notificationTitle('10.10.10')) <= 64);
+I18n::setLanguage('en');
 echo $failed ? "\n$failed of $count checks failed\n" : "$count checks passed\n";
 exit($failed ? 1 : 0);

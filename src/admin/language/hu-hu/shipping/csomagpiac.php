@@ -197,3 +197,15 @@ $_['error_packeta_size']       = 'Add meg mindhárom méretet, vagy hagyd mindet
 $_['error_tile_url']           = 'A csempe URL-nek https://-sel kell kezdődnie.';
 $_['error_account']            = 'Nem sikerült kapcsolódni a Csomagpiachoz: %s';
 $_['error_points_sync']        = 'A csomagpontok szinkronja nem sikerült: %s A meglévő pontok megmaradnak.';
+
+// Frissítések
+$_['legend_updates']       = 'Frissítések';
+$_['entry_update_check']   = 'Frissítések keresése';
+$_['help_update_check']    = 'Új verzió keresése a GitHubon 12 óránként; ha van, itt, a küldeménylistán és az admin értesítések között jelzi';
+$_['button_update_check']  = 'Ellenőrzés most';
+$_['text_all_releases']    = 'Összes kiadás';
+$_['text_update_never']    = 'Még nem volt ellenőrzés.';
+$_['text_update_current']  = 'Naprakész: a(z) %s a legfrissebb verzió.';
+$_['text_update_available'] = 'Új verzió érhető el: %s.';
+$_['text_update_failed']   = 'A frissítések ellenőrzése nem sikerült: %s';
+$_['text_update_checked']  = 'Utolsó ellenőrzés: %s';

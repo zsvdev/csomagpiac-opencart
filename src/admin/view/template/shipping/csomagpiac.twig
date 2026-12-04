@@ -16,6 +16,17 @@
     </div>
   </div>
   <div class="container-fluid">
+    {% if update %}
+      <div class="alert alert-info d-flex align-items-start csp-update-banner">
+        <i class="fa-solid fa-circle-arrow-up fa-lg me-2 mt-1"></i>
+        <div>
+          <strong>{{ update.title|e }}</strong>
+          <a href="{{ update.download_url|e }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm ms-1"><i class="fa-solid fa-download"></i> {{ update.download|e }}</a>
+          <a href="{{ update.url|e }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">{{ update.changes|e }}</a>
+          <div class="small mt-1">{{ update.how|e }}</div>
+        </div>
+      </div>
+    {% endif %}
     <div class="card">
       <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }} <span class="text-muted small ms-2">{{ text_version|format(version) }}</span></div>
       <div class="card-body">
@@ -195,6 +206,30 @@
                       <input type="checkbox" name="csomagpiac[mpl_insurance]" value="1" id="input-mpl-insurance" class="form-check-input"{% if s.mpl_insurance %} checked{% endif %}/>
                       <label for="input-mpl-insurance" class="form-check-label">{{ help_mpl_insurance }}</label>
                     </div>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>{{ legend_updates }}</legend>
+                <div class="row mb-3">
+                  <label class="col-sm-3 col-form-label">{{ entry_update_check }}</label>
+                  <div class="col-sm-9">
+                    <div class="form-check form-switch">
+                      <input type="checkbox" name="csomagpiac[update_check]" value="1" id="input-update-check" class="form-check-input"{% if s.update_check %} checked{% endif %}/>
+                      <label for="input-update-check" class="form-check-label">{{ help_update_check }}</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-sm-3"></div>
+                  <div class="col-sm-9">
+                    <div id="csp-update-status" class="alert alert-{{ update_status.tone }} mb-2">
+                      {{ text_version|format(version) }} · {{ update_status.text|e }}
+                      {% if update_status.checked_at %}<br/><span class="small text-muted">{{ update_status.checked_at }}</span>{% endif %}
+                    </div>
+                    <button type="button" id="button-update-check" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-rotate"></i> {{ button_update_check }}</button>
+                    <a href="{{ update_status.releases }}" target="_blank" rel="noopener" class="btn btn-link btn-sm">{{ text_all_releases }}</a>
                   </div>
                 </div>
               </fieldset>
@@ -608,7 +643,8 @@
         pointsStep: '{{ url_points_step|replace({'&amp;': '&'}) }}',
         statusSync: '{{ url_status_sync|replace({'&amp;': '&'}) }}',
         log: '{{ url_log|replace({'&amp;': '&'}) }}',
-        logClear: '{{ url_log_clear|replace({'&amp;': '&'}) }}'
+        logClear: '{{ url_log_clear|replace({'&amp;': '&'}) }}',
+        updateCheck: '{{ url_update_check|replace({'&amp;': '&'}) }}'
     };
     var text = {
         running: '{{ text_points_running|escape('js') }}',
@@ -704,6 +740,21 @@
     }
 
     $('[data-csp-cost-by]').each(function () { toggleRules(this); }).on('change', function () { toggleRules(this); });
+
+    // Új verzió keresése most
+    $('#button-update-check').on('click', function () {
+        var button = $(this);
+        $.ajax({
+            url: urls.updateCheck, type: 'post', dataType: 'json',
+            beforeSend: function () { button.button('loading'); },
+            complete: function () { button.button('reset'); },
+            success: function (json) {
+                $('.alert-dismissible').remove();
+                if (json.error) { alertBox('warning', json.error); }
+                if (json.success) { alertBox('success', json.success); window.setTimeout(function () { location.reload(); }, 1000); }
+            }
+        });
+    });
 
     // Kapcsolat ellenőrzése
     $('#button-account').on('click', function () {

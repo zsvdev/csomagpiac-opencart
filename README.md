@@ -4,7 +4,7 @@ A Csomagpiac szállítási integráció OpenCart 4 webáruházakhoz. A WooCommer
 szállítási módok és árazás, térképes csomagpontválasztó a pénztárban, egy kattintásos címke, tömeges műveletek,
 küldeménykövetés és státusz szinkron.
 
-**Felhasználói útmutató:** [docs/Csomagpiac-for-OpenCart-1.0-telepitesi-utmutato.pdf](docs/Csomagpiac-for-OpenCart-1.0-telepitesi-utmutato.pdf)
+**Felhasználói útmutató:** [docs/Csomagpiac-for-OpenCart-1.1-telepitesi-utmutato.pdf](docs/Csomagpiac-for-OpenCart-1.1-telepitesi-utmutato.pdf)
 
 ## Funkciók
 
@@ -27,6 +27,8 @@ küldeménykövetés és státusz szinkron.
 - Automatikus státusz szinkron OpenCart cronnal, rendelésstátusz-leképezés, követési link a rendelés előzményeiben
   (e-mail értesítéssel).
 - Napló az adminban (letölthető), teszt mód a Csomagpiac demó rendszeréhez, magyar és angol felület.
+- Frissítésjelzés: 12 óránként megnézi a GitHub legutóbbi kiadását; új verziónál sáv a beállításoknál és a
+  küldeménylistán, valamint bejegyzés az admin értesítései (csengő) között.
 
 ## Követelmények
 
@@ -41,6 +43,15 @@ küldeménykövetés és státusz szinkron.
 2. Admin: **Bővítmények → Telepítő** → feltöltés, majd a sorban **Telepítés**.
 3. **Bővítmények → Bővítmények → Szállítás** → Csomagpiac → **Telepítés**, majd **Szerkesztés**.
 4. API token, teszt mód, **Kapcsolat ellenőrzése**, csomagpontok letöltése, szállítási módok árazása.
+
+## Frissítés
+
+Az OpenCart 4 telepítője a már telepített bővítményt nem írja felül, ezért a kiadásból letöltött
+`csomagpiac.ocmod.zip` tartalmát a bolt `extension/csomagpiac/` mappájába kell másolni (felülírva), majd
+üríteni a sablon gyorsítótárat. A szállítási bővítményt ne távolítsd el: az törli a beállításait.
+
+Új kiadás: `gh release create vX.Y.Z dist/csomagpiac.ocmod.zip docs/…pdf` – a boltok a `tag_name`
+(`vX.Y.Z`) és a `csomagpiac.ocmod.zip` csatolmány alapján jelzik az új verziót, ezért ezek neve nem változhat.
 
 A részletes leírás a PDF útmutatóban van.
 

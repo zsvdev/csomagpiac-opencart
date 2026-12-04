@@ -16,6 +16,17 @@
   <div class="container-fluid">
     {% if not has_token %}<div class="alert alert-warning">{{ text_no_token|format(settings) }}</div>{% endif %}
     {% if dev_mode %}<div class="alert alert-info py-2"><i class="fa-solid fa-flask"></i> {{ text_demo }}</div>{% endif %}
+    {% if update %}
+      <div class="alert alert-info d-flex align-items-start csp-update-banner">
+        <i class="fa-solid fa-circle-arrow-up fa-lg me-2 mt-1"></i>
+        <div>
+          <strong>{{ update.title|e }}</strong>
+          <a href="{{ update.download_url|e }}" target="_blank" rel="noopener" class="btn btn-primary btn-sm ms-1"><i class="fa-solid fa-download"></i> {{ update.download|e }}</a>
+          <a href="{{ update.url|e }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">{{ update.changes|e }}</a>
+          <div class="small mt-1">{{ update.how|e }}</div>
+        </div>
+      </div>
+    {% endif %}
 
     <div class="card mb-3">
       <div class="card-header"><i class="fa-solid fa-filter"></i> {{ text_filter }}</div>

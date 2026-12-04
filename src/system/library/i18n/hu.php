@@ -95,4 +95,10 @@ return [
 	'Unexpected response from Csomagpiac.' => 'Váratlan válasz érkezett a Csomagpiactól.',
 	'Unknown (%d)' => 'Ismeretlen (%d)',
 	'Choose the pickup address for this shipment (Pannon XP needs it), or set a default pickup address in the settings.' => 'Válaszd ki a küldemény felvételi címét (a Pannon XP-hez kötelező), vagy állíts be alapértelmezett felvételi címet a beállításokban.',
+	'Csomagpiac for OpenCart %1$s is available (installed: %2$s).' => 'Elérhető a Csomagpiac for OpenCart %1$s (telepítve: %2$s).',
+	'To update, copy the contents of the downloaded package into the extension/csomagpiac folder of the shop (overwriting the files). Do not uninstall the extension: that deletes its settings.' => 'Frissítéshez a letöltött csomag tartalmát másold a bolt extension/csomagpiac mappájába (a fájlokat felülírva). A bővítményt ne távolítsd el: az eltávolítás törli a beállításait.',
+	'Download' => 'Letöltés',
+	'What\'s new?' => 'Mi változott?',
+	'Release page' => 'Kiadás oldala',
+	'Csomagpiac %s is available' => 'Elérhető a Csomagpiac %s',
 ];

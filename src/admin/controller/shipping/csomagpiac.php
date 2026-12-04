@@ -88,6 +88,7 @@ class Csomagpiac extends \Opencart\System\Engine\Controller {
 		$data['url_log_clear'] = $this->url->link(self::ROUTE . '.logClear', $this->token());
 		$data['url_shipments'] = $this->url->link('extension/csomagpiac/sale/csomagpiac', $this->token());
 		$data['url_cod_total'] = $this->url->link('extension/csomagpiac/total/csomagpiac_cod', $this->token());
+		$data['url_update_check'] = $this->url->link(self::ROUTE . '.updateCheck', $this->token());
 
 		$data['version'] = Csp::VERSION;
 		$data['s'] = $settings->all();
@@ -101,6 +102,11 @@ class Csomagpiac extends \Opencart\System\Engine\Controller {
 		}
 
 		$data['status_mapping'] = $settings->statusMapping();
+
+		// Frissítés
+		$csp->updates()->maybeCheck();
+		$data['update'] = $csp->updates()->banner();
+		$data['update_status'] = $this->updateView();
 
 		// Fiók
 		$data['account'] = $this->accountView();
@@ -286,7 +292,7 @@ class Csomagpiac extends \Opencart\System\Engine\Controller {
 		$values = [];
 		$errors = [];
 
-		$bools = ['status', 'dev_mode', 'cost_with_tax', 'disable_observation', 'tracking_history', 'tracking_notify', 'status_mapping_notify', 'pxp_sms_notification', 'pxp_insurance', 'mpl_insurance', 'debug_log', 'delete_data'];
+		$bools = ['status', 'dev_mode', 'cost_with_tax', 'disable_observation', 'tracking_history', 'tracking_notify', 'status_mapping_notify', 'pxp_sms_notification', 'pxp_insurance', 'mpl_insurance', 'update_check', 'debug_log', 'delete_data'];
 
 		foreach ($bools as $key) {
 			$values[$key] = !empty($post[$key]) ? 1 : 0;
@@ -605,6 +611,7 @@ class Csomagpiac extends \Opencart\System\Engine\Controller {
 			'Pickup points'    => $csp->points()->counts(),
 			'Status sync'      => $settings->string('status_sync'),
 			'Debug log'        => $settings->bool('debug_log') ? 'on' : 'off',
+			'Update check'     => $settings->bool('update_check') ? 'on' : 'off',
 		]);
 
 		$this->response->addHeader('Content-Type: text/plain; charset=utf-8');
@@ -624,6 +631,63 @@ class Csomagpiac extends \Opencart\System\Engine\Controller {
 		$this->csp()->logger()->clear();
 
 		$this->json(['success' => $this->language->get('text_log_cleared')]);
+	}
+
+	/**
+	 * A frissítés-ellenőrzés állapota a beállítások oldalon.
+	 */
+	private function updateView(): array {
+		$updates = $this->csp()->updates();
+		$info = $updates->info();
+		$available = $updates->available();
+
+		if (!$info) {
+			$text = $this->language->get('text_update_never');
+			$tone = 'secondary';
+		} elseif (!$info['ok']) {
+			$text = sprintf($this->language->get('text_update_failed'), $info['error']);
+			$tone = 'warning';
+		} elseif ($available) {
+			$text = sprintf($this->language->get('text_update_available'), $available['version']);
+			$tone = 'info';
+		} else {
+			$text = sprintf($this->language->get('text_update_current'), Csp::VERSION);
+			$tone = 'success';
+		}
+
+		return [
+			'text'       => $text,
+			'tone'       => $tone,
+			'checked_at' => $info ? sprintf($this->language->get('text_update_checked'), date($this->language->get('datetime_format'), (int)$info['checked_at'])) : '',
+			'releases'   => \Opencart\System\Library\Extension\Csomagpiac\UpdateChecker::RELEASES_URL,
+		];
+	}
+
+	/**
+	 * Új verzió keresése most (beállítások oldal, gomb).
+	 */
+	public function updateCheck(): void {
+		$this->load->language(self::ROUTE);
+
+		if (!$this->user->hasPermission('modify', self::ROUTE)) {
+			$this->json(['error' => $this->language->get('error_permission')]);
+
+			return;
+		}
+
+		$updates = $this->csp()->updates();
+		$info = $updates->check();
+		$updates->notify();
+
+		if (!$info['ok']) {
+			$this->json(['error' => sprintf($this->language->get('text_update_failed'), $info['error'])]);
+
+			return;
+		}
+
+		$available = $updates->available();
+
+		$this->json(['success' => $available ? sprintf($this->language->get('text_update_available'), $available['version']) : sprintf($this->language->get('text_update_current'), Csp::VERSION)]);
 	}
 
 	/* ================================================================== telepítés */

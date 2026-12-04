@@ -10,7 +10,7 @@
 namespace Opencart\System\Library\Extension\Csomagpiac;
 
 class Csomagpiac {
-	public const VERSION = '1.0.2';
+	public const VERSION = '1.1.0';
 
 	public const CODE = 'csomagpiac';
 
@@ -131,6 +131,10 @@ class Csomagpiac {
 
 	public function schema(): Schema {
 		return $this->services['schema'] ??= new Schema($this);
+	}
+
+	public function updates(): UpdateChecker {
+		return $this->services['updates'] ??= new UpdateChecker($this);
 	}
 
 	public function checkout(): Checkout\CheckoutState {
