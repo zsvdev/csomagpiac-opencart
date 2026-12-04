@@ -51,6 +51,10 @@ foreach ($files as $file) {
 	$count++;
 }
 
+// Licenc a csomag gyökerébe (telepítéskor extension/csomagpiac/LICENSE)
+$zip->addFile($root . "/LICENSE", "LICENSE");
+$count++;
+
 $zip->close();
 
 printf("%s: %d files, %s KB (version %s)\n", $target, $count, number_format(filesize($target) / 1024, 1), $install['version']);

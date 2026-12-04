@@ -66,3 +66,8 @@ a build ezt ellenőrzi.
 - [FPDF](http://www.fpdf.org/) és [FPDI](https://www.setasign.com/fpdi) – címkék összevonása (licencük a
   `src/system/library/vendor` mappában).
 - [Leaflet](https://leafletjs.com/) és Leaflet.markercluster – térkép a csomagpontválasztóban.
+
+## Licenc
+
+MIT – lásd a [LICENSE](LICENSE) fájlt. A mellékelt külső könyvtárak a saját licencük alatt állnak (FPDF: saját
+megengedő licenc, FPDI: MIT, Leaflet: BSD-2-Clause, Leaflet.markercluster: MIT).
